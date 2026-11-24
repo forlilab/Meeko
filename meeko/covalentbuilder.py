@@ -2,7 +2,6 @@ from collections import namedtuple
 import logging
 from rdkit import Chem
 from rdkit.Chem import AllChem, rdGeometry
-import prody
 import warnings
 
 logger = logging.getLogger(__name__)
@@ -54,7 +53,6 @@ class CovalentBuilder(object):
                                     "A:LYS:204:CA,CB"
                                     "A:HIS::ND1,CE1"     (all HIS on chain A)
 
-        (ProDy regular expressions could be also injected here).
     """
     def __init__(self, receptor_mol, residue_string):
         self.rec = receptor_mol
@@ -66,21 +64,18 @@ class CovalentBuilder(object):
         self._compact_selection(out)
 
     def _generate_prody_selection(self, residue):
-        """ generate the string to perform a Prody.Selection """
-        # sel_string = 'chid %s AND resname %s AND resnum %s AND (name %s or name %s)'
-        sel_string = []
-        # out = []
+        """ find the atoms of the requested residue(s) in the receptor,
+            returns a boolean mask over the receptor atoms """
         chid, res_type, res_num, atname1, atname2 = residue
+        names = self.rec.getNames()
+        found = (self.rec.getResnames() == res_type) & ((names == atname1) | (names == atname2))
         if not chid == "":
-            sel_string.append("chid %s" % chid)
-        sel_string.append('resname %s' % res_type)
+            found &= self.rec.getChids() == chid
         if not res_num == "":
-            sel_string.append("resnum %s" % res_num)
-        sel_string.append("(name %s or name %s)" % (atname1, atname2))
-        sel_string = " and ".join(sel_string)
-        logger.info("CovalentBuilder> searching for residue: %s" % sel_string)
-        found = self.rec.select( sel_string )
-        if found is None:
+            found &= self.rec.getResnums() == int(res_num)
+        logger.info("CovalentBuilder> searching for residue: chain[%s] residue[%s] number[%s] atom names [%s,%s]" % (
+            chid, res_type, res_num, atname1, atname2))
+        if not found.any():
             logger.error("ERROR: no residue found with the following specification: chain[%s] residue[%s] number[%s] atom names [%s,%s]"% (
                 chid, res_type, res_num, atname1, atname2))
             raise ValueError
@@ -88,16 +83,16 @@ class CovalentBuilder(object):
         # returnsout
 
     def _compact_selection(self, sel_info, allow_missing=False):
-        """ process a ProDy selection and return a dictionary with the structure { res_id : (at1_coord, at2_coord), ...} """
+        """ process the selected receptor atoms and return a dictionary with the structure { res_id : (at1_coord, at2_coord), ...} """
         self.residues = {}
         # for (sel, at1, at2) in sel_info:
         sel, at1, at2 = sel_info
         pairs = (at1, at2)
-        chains = sel.getChids()
-        res = sel.getResnames()
-        num = sel.getResnums()
-        names = sel.getNames()
-        coords = sel.getCoords()
+        chains = self.rec.getChids()[sel]
+        res = self.rec.getResnames()[sel]
+        num = self.rec.getResnums()[sel]
+        names = self.rec.getNames()[sel]
+        coords = self.rec.getCoords()[sel]
         for i in range(len(chains)):
             res_id = (chains[i], res[i], num[i])
             if not res_id in self.residues:

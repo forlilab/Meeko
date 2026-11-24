@@ -9,12 +9,12 @@ from .rdkitutils import AtomField
 from .rdkitutils import build_one_rdkit_mol_per_altloc
 from .rdkitutils import _aux_altloc_mol_build
 
-from prody.atomic import ATOMIC_FIELDS
-from prody.atomic.atomgroup import AtomGroup
-from prody.atomic.selection import Selection
-from prody.atomic.segment import Segment
-from prody.atomic.chain import Chain
-from prody.atomic.residue import Residue
+from .._prody.atomic import ATOMIC_FIELDS
+from .._prody.atomic.atomgroup import AtomGroup
+from .._prody.atomic.selection import Selection
+from .._prody.atomic.segment import Segment
+from .._prody.atomic.chain import Chain
+from .._prody.atomic.residue import Residue
 
 logger = logging.getLogger(__name__)
 
@@ -213,7 +213,8 @@ def prody_to_rdkit(
 
     # iterate and create bonds
     if keep_bonds is True:
-        if isinstance(prody_obj, AtomGroup):
+        # duck typed, to also accept objects from the prody package
+        if not hasattr(prody_obj, "getAtomGroup"):
             bonds = prody_obj.getBonds()
         else:
             bonds = prody_obj.getAtomGroup().getBonds()
@@ -251,44 +252,3 @@ def prody_to_rdkit(
     rdmol._idx_prody_to_rdkit = idx_prody_to_rdkit
     rdmol._idx_rdkit_to_prody = idx_rdkit_to_prody
     return rdmol, missed_altloc, needed_altloc
-
-
-if __name__ == "__main__":
-    import sys
-    import prody
-
-    # # test rdkit
-    # mol = Chem.SDMolSupplier("rdkit_input.sdf")[0]
-    # prody_mol = rdkit_to_prody(mol)
-    # sys.exit(0)
-    # test prody
-    # prot = prody.parseMMCIF("1crn", headers=True)
-    pdb_id = "1jff"
-    selection_string = "resname TA1"
-    if len(sys.argv) > 1:
-        pdb_id = sys.argv[1]
-        selection_string = sys.argv[2]
-    logger.info("- parsing protein %s..." % pdb_id)
-    prot = prody.parseMMCIF(pdb_id, headers=True)
-
-    # uncomment this to perceive bonds with ProDy (slow)
-    # prot.inferBonds()
-    logger.info(">> %d atoms" % len(prot))
-    # http://prody.csb.pitt.edu/manual/reference/atomic/select.html#module-prody.atomic.select
-    sel = prot.select(selection_string)
-    # sel = prot.select("resname THR resnum 1")
-    logger.info('- selected %d atoms with the string "%s"' % (len(sel), selection_string))
-    # x = input()
-    logger.info("- converting selection to RDKit...")
-    frag = prody_to_rdkit(sel)
-    writer = Chem.SDWriter("fragment.sdf")
-    writer.write(frag)
-    writer.close()
-    logger.info("  [ written fragment.sdf ]")
-
-    logger.info("- converting the entire input as RDKit...")
-    whole = prody_to_rdkit(prot)
-    writer = Chem.SDWriter("whole.sdf")
-    writer.write(whole)
-    writer.close()
-    logger.info("  [ written whole.sdf ]")

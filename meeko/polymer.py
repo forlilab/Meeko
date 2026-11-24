@@ -41,18 +41,9 @@ import numpy as np
 data_path = files("meeko") / "data"
 periodic_table = Chem.GetPeriodicTable()
 
-try:
-    import prody
-except ImportError as _prody_import_error:
-    ALLOWED_PRODY_TYPES = None
-    AtomGroup = None
-    Selection = None
-    def prody_to_rdkit(*args):
-        raise ImportError(_prody_import_error)
-else:
-    from .utils.prodyutils import prody_to_rdkit, ALLOWED_PRODY_TYPES
-    from prody.atomic.atomgroup import AtomGroup
-    from prody.atomic.selection import Selection
+from .utils.prodyutils import prody_to_rdkit, ALLOWED_PRODY_TYPES
+from ._prody.atomic.atomgroup import AtomGroup
+from ._prody.atomic.selection import Selection
 
 
 logger = logging.getLogger(__name__)

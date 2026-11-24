@@ -30,14 +30,9 @@ from meeko import __file__ as pkg_init_path
 from rdkit import Chem
 import meeko
 
-try:
-    import prody
-except ImportError as import_error:
-    _prody_import_error = import_error
-    _got_prody = False
-else:
-    SUPPORTED_PRODY_FORMATS = {"pdb": prody.parsePDB, "cif": prody.parseMMCIF}
-    _got_prody = True
+from meeko._prody import parsePDB, parseMMCIF
+
+SUPPORTED_PRODY_FORMATS = {"pdb": parsePDB, "cif": parseMMCIF}
 
 path_to_this_script = pathlib.Path(__file__).resolve()
 pkg_dir = pathlib.Path(meeko.__file__).parents[0]
@@ -144,16 +139,11 @@ def get_args():
         metavar="PQR_FILENAME",
         help="reads PQR and does not use ProDy",
     )
-    need_prody_msg = ""
-    # if prody is not installed, the help message is extended to tell
-    # the user how to install prody
-    if not _got_prody:
-        need_prody_msg = " which can be installed from PyPI or conda-forge."
     io_group.add_argument(
         "-i",
         "--read_with_prody",
         metavar="MACROMOL_FILENAME",
-        help=f"reads PDB/mmCIF file with Prody{need_prody_msg}")
+        help="reads PDB/mmCIF file with ProDy's parsers (included in meeko)")
     io_group.add_argument(
         "-o",
         "--output_basename",
@@ -684,11 +674,6 @@ def main():
     
     # create polymers
     if args.read_with_prody is not None:
-        if not _got_prody:
-            print(_prody_import_error, file=sys.stderr)
-            print("option --read_with_prody requires Prody, which is not installed.")
-            print("Installable from PyPI (pip install prody) or conda-forge (micromamba install prody)")
-            sys.exit(2)
         ext = pathlib.Path(args.read_with_prody).suffix[1:].lower()
         if ext in SUPPORTED_PRODY_FORMATS:
             parser = SUPPORTED_PRODY_FORMATS[ext]

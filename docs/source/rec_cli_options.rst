@@ -14,7 +14,7 @@ Input/Output Options
 
 .. option:: -i, --read_with_prody <MACROMOL_FILENAME>
 
-   Read a PDB or mmCIF file using ProDy (if installed). ProDy can be installed from PyPI or conda-forge.
+   Read a PDB or mmCIF file using the PDB and mmCIF parsers of ProDy, which are included in Meeko.
 
 .. option:: -o, --output_basename <basename>
 

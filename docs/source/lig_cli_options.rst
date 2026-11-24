@@ -127,7 +127,7 @@ Covalent Docking (Tethered) Options
 
 .. option:: --receptor <filename>
 
-   Specify the receptor file. Supported formats depend on ProDy availability, such as `.pdb` and `.mmcif`.
+   Specify the receptor file. Supported formats are `.pdb` and `.mmcif`.
 
 .. option:: --rec_residue <residue>
 

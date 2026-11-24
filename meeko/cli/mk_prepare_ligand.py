@@ -19,17 +19,10 @@ from meeko import MoleculePreparation
 from meeko import rdkitutils
 from meeko import PDBQTWriterLegacy
 
-try:
-    import prody
-    from meeko import CovalentBuilder
+from meeko import CovalentBuilder
+from meeko._prody import parsePDB, parseMMCIF
 
-    _prody_parsers = {"pdb": prody.parsePDB, "mmcif": prody.parseMMCIF}
-except ImportError as err:
-    _has_prody = False
-    _prody_parsers = {}
-    _prody_import_error = err
-else:
-    _has_prody = True
+_prody_parsers = {"pdb": parsePDB, "mmcif": parseMMCIF}
 
 
 def cmd_lineparser():
@@ -247,16 +240,11 @@ def cmd_lineparser():
         type=int,
     )
 
-    need_prody_msg = ""
-    if not _has_prody:
-        need_prody_msg = ". Needs Prody which can be installed from PyPI or conda-forge"
-    covalent_group = parser.add_argument_group(
-        "Covalent docking (tethered)%s" % (need_prody_msg)
-    )
+    covalent_group = parser.add_argument_group("Covalent docking (tethered)")
     covalent_group.add_argument(
         "--receptor",
-        help="receptor filename. Supported formats: [%s]%s"
-        % ("/".join(list(_prody_parsers.keys())), need_prody_msg),
+        help="receptor filename. Supported formats: [%s]"
+        % ("/".join(list(_prody_parsers.keys()))),
     )
     covalent_group.add_argument(
         "--rec_residue", help='examples: "A:LYS:204", "A:HIS:", ":LYS:"'
@@ -351,12 +339,6 @@ def cmd_lineparser():
         )
         sys.exit(2)
     is_covalent = num_required_covalent_args == 3
-    if is_covalent and not _has_prody:
-        msg = "Covalent docking requires Prody which is not installed." + eol
-        msg += "Installable from PyPI (pip install prody) or conda-forge (micromamba install prody)"
-        print(_prody_import_error, file=sys.stderr)
-        print(msg)
-        sys.exit(2)
     if min(args.tether_smarts_indices) < 1:
         print(
             "--tether_smarts_indices is 1-indexed, all values must be greater than zero",

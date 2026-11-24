@@ -6,13 +6,6 @@
 
 __version__ = "0.8.0"
 
-try:
-    import prody
-except ImportError:
-    _has_prody = False
-else:
-    _has_prody = True
-
 from .preparation import MoleculePreparation
 from .molsetup import RDKitMoleculeSetup
 from .molsetup import MoleculeSetup
@@ -68,8 +61,7 @@ __all__ = ['MoleculePreparation', 'RDKitMoleculeSetup',
            'parse_offxml',
            'Hydrate',
            'Restraint',
+           'CovalentBuilder',
            ]
 
-if _has_prody:
-    from .covalentbuilder import CovalentBuilder
-    __all__.append("CovalentBuilder")
+from .covalentbuilder import CovalentBuilder
