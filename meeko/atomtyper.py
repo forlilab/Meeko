@@ -196,7 +196,7 @@ class AtomTyper:
         for k, (atomgeom, args) in cached_offatoms.items():
             (atom_type, dist, theta, phi, pull_charge_fraction) = args
             offatom_coords = atomgeom.calc_point(dist, theta, phi, coords)
-            tmp = molsetup.get_pdbinfo(atomgeom.parent + 1)
+            tmp = molsetup.get_pdbinfo(atomgeom.parent)
             pdbinfo = pdbutils.PDBAtomInfo(
                 "G", tmp.resName, tmp.resNum, tmp.icode, tmp.chain
             )
