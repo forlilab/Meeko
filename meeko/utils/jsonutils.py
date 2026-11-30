@@ -1,4 +1,5 @@
 from rdkit import Chem
+from rdkit import rdBase
 from rdkit.Chem import rdMolInterchange
 
 import json
@@ -25,6 +26,47 @@ def convert_to_tuple_keyed_dict(data: Optional[dict[str, Any]], element_type: ty
     return {string_to_tuple(k, element_type = element_type): v for k, v in data.items()}
 
 
+def _installed_rdkitjson_version_at_least_12() -> int:
+    """
+    RDKit 2025.09 bumped the format from 11 to 12 (PR #8468, fixing #8460)
+    to add atropisomer bond stereo ("atrop_cw"/"atrop_ccw") and stereo groups
+    with bonds. We now require rdkit>=2023.01b1 which introduced version 11.
+    """
+    year, month = (int(x) for x in rdBase.rdkitVersion.split(".")[:2])
+    return True if (year, month) >= (2025, 9) else False
+
+
+_RDKITJSON_VERSION_AT_LEAST_12 = _installed_rdkitjson_version_at_least_12()
+
+
+def _downgrade_rdkitjson_if_needed(json_str: str) -> str:
+    """
+    Rewrite "rdkitjson" version 12 to 11 so older RDKit (< 2025.09) can read
+    molecules written by newer RDKit. Version 11 can represent everything in a
+    version 12 document except atropisomers, so molecules with atropisomer bond
+    stereo or stereo groups containing bonds raise a ValueError instead of being
+    parsed with that stereo information lost or rejected by RDKit.
+    """
+    if _RDKITJSON_VERSION_AT_LEAST_12 or '"rdkitjson"' not in json_str:
+        return json_str
+    data = json.loads(json_str)
+    if data.get("rdkitjson", {}).get("version") != 12:
+        return json_str
+    for mol in data.get("molecules", []):
+        bond_stereo = [b.get("stereo") for b in mol.get("bonds", [])]
+        bond_stereo.append(data.get("defaults", {}).get("bond", {}).get("stereo"))
+        has_atrop = any(s in ("atrop_cw", "atrop_ccw") for s in bond_stereo)
+        has_bond_stereo_groups = any("bonds" in sg for sg in mol.get("stereoGroups", []))
+        if has_atrop or has_bond_stereo_groups:
+            raise ValueError(
+                f"RDKit mol JSON (rdkitjson version 12) contains atropisomer stereochemistry, "
+                f"which RDKit {rdBase.rdkitVersion} cannot represent. "
+                f"Use RDKit >= 2025.09 to read this molecule."
+            )
+    data["rdkitjson"]["version"] = 11
+    return json.dumps(data)
+
+
 def rdkit_mol_from_json(json_str: str):
     """
     Takes in a JSON string and attempts to use RDKit's JSON to Mols utility to extract just one RDKitMol from the
@@ -47,6 +89,7 @@ def rdkit_mol_from_json(json_str: str):
     """
     if json_str is None:
         return None
+    json_str = _downgrade_rdkitjson_if_needed(json_str)
     rdkit_mols = rdMolInterchange.JSONToMols(json_str)
     if len(rdkit_mols) != 1:
         raise ValueError(
