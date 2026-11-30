@@ -52,6 +52,37 @@ def test_read_v061_polymer():
     polymer = Polymer.from_json(json_str)
     return
 
+def _as_rdkitjson_v12(mol):
+    data = json.loads(Chem.MolToJSON(mol))
+    data["rdkitjson"]["version"] = 12  # as written by RDKit >= 2025.09
+    return json.dumps(data)
+
+
+def test_rdkitjson_v12_downgraded_for_older_rdkit(monkeypatch):
+    from meeko.utils import jsonutils
+    monkeypatch.setattr(jsonutils, "_RDKITJSON_VERSION_AT_LEAST_12", False)
+    mol = Chem.MolFromSmiles("C[C@H](N)C(=O)O/C=C/c1ccccc1B(O)O |o1:1|")
+    json_str = _as_rdkitjson_v12(mol)
+    downgraded = json.loads(jsonutils._downgrade_rdkitjson_if_needed(json_str))
+    assert downgraded["rdkitjson"]["version"] == 11
+    decoded = jsonutils.rdkit_mol_from_json(json_str)
+    assert Chem.MolToCXSmiles(decoded) == Chem.MolToCXSmiles(mol)
+
+
+@pytest.mark.parametrize("smiles", [
+    "C1CC(C)C=1c1c(CC)cccc1C |wU:4.3|",
+    "C1CC(C)C=1c1c(CC)cccc1[C@H](F)Cl |wU:4.3,&1:4,13|",
+])
+def test_rdkitjson_v12_atropisomers_rejected_for_older_rdkit(monkeypatch, smiles):
+    from meeko.utils import jsonutils
+    monkeypatch.setattr(jsonutils, "_RDKITJSON_VERSION_AT_LEAST_12", False)
+    mol = Chem.MolFromSmiles(smiles)
+    if not hasattr(Chem.BondStereo, "STEREOATROPCW") or Chem.MolToJSON(mol).count("atrop") == 0:
+        pytest.skip("installed RDKit does not write atropisomers to JSON")
+    with pytest.raises(ValueError, match="atropisomer"):
+        jsonutils.rdkit_mol_from_json(_as_rdkitjson_v12(mol))
+
+
 # region Fixtures
 @pytest.fixture
 def populated_polymer():
