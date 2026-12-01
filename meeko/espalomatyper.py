@@ -112,17 +112,20 @@ class EspalomaTyper:
     ):
         try:
             import espaloma as esp
-        except ImportError:
-            raise ImportError("Espaloma is required")
+        except ImportError as e:
+            print(e)
+            raise ImportError("Espaloma is required, available from conda-forge, e.g., micromamba install espaloma -c conda-forge")
         
         try:
             import torch
-        except ImportError:
+        except ImportError as e:
+            print(e)
             raise ImportError("Pytorch is required")
         
         try:
             from openff.toolkit.topology import Molecule
-        except ImportError:
+        except ImportError as e:
+            print(e)
             raise ImportError("OpenFF is required")
 
         # Fetch and load latest pretrained model from GitHub
