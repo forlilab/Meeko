@@ -1,8 +1,7 @@
 numpy
 gemmi
-rdkit
+rdkit>=2023.01b1
 scipy
 tomli
 tqdm
-espaloma_charge @ git+https://github.com/choderalab/espaloma-charge@fbf2629
 onnxruntime

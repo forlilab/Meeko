@@ -64,7 +64,7 @@ def _featurize(mol, total_charge=None):
         h0[i, 100:111] = [
             atom.GetTotalDegree(),
             atom.GetTotalValence(),
-            atom.GetExplicitValence(),
+            atom.GetValence(Chem.ValenceType.EXPLICIT),
             atom.GetIsAromatic() * 1.0,
             atom.GetMass(),
             *(atom.IsInRingSize(k) * 1.0 for k in range(3, 9)),

@@ -1731,7 +1731,6 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
                 print(e)
                 raise e
 
-                
         
         elif charge_model == "nagl":
             if read_charges_from_prop is not None: 
@@ -1763,7 +1762,15 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
                 raise e
 
         elif charge_model == "espaloma_charge":
-            from espaloma_charge import charge
+            try:
+                from espaloma_charge import charge
+            except ImportError as e:
+                print(e)
+                msg = "package espaloma_charge is required, may be installed from conda-forge,"
+                msg += " e.g., micromamba install espaloma_charge -c conda-forge,"
+                msg += " or from PyPI, e.g., pip install espaloma_charge"
+                raise ImportError(msg)
+
             if read_charges_from_prop is not None: 
                 raise ValueError("Conflicting options: charge_model cannot be espaloma_charge and read_charges_from_prop cannot both be set.")
 

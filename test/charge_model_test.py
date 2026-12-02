@@ -2,7 +2,11 @@
 import pytest
 
 from meeko.espaloma_onnx import charges_from_onnx
-from espaloma_charge import charge
+try:
+    from espaloma_charge import charge
+    _got_espaloma_charge = True
+except ImportError as err:
+    _got_espaloma_charge = False
 
 from rdkit import Chem
 import numpy as np
@@ -10,6 +14,7 @@ import numpy as np
 SMILES =  ["CCO", "CC(=O)[O-]", "CC(=O)Oc1ccccc1C(=O)O", "C[NH3+]", "c1ccsc1"]
 
 
+@pytest.mark.skipif(not _got_espaloma_charge, reason="requires espaloma_charge")
 def test_espaloma_onnx():
 
     for smi in SMILES:
