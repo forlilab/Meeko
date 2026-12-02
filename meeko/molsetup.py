@@ -1671,7 +1671,8 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
             raise ValueError("Template key is none and compute_charges is false. Something has gone terribly wrong. ")
 
         temp_compute_charges = None
-        if charge_model == "read":
+        # automatically calculate charge_models omitted in templates
+        if charge_model in ["read", "espaloma_charge", "espaloma_onnx"]:
             # pqr option, leave this here for now. 
             # since read pqr is computed by the first function. 
             temp_compute_charges = self.compute_charges
@@ -1693,7 +1694,7 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
             self.add_atom(
                 atom_index=idx,
                 pdbinfo=rdkitutils.getPdbInfoNoNull(a),
-                charge=charges[idx],
+                charge=float(charges[idx]),  # numpy objs (e.g. from espaloma_onnx) are not JSON serializable
                 coord=coords[idx],
                 atomic_num=a.GetAtomicNum(),
                 is_ignore=False,
