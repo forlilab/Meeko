@@ -68,7 +68,8 @@ class AtomTyper:
                     value = line[atompar]
                     # keep track of every "smartsgroup" that modified "atompar"
                     ensure.setdefault(atompar, [])
-                    ensure[atompar].append(smartsgroup)
+                    if smartsgroup != "add_atom_types":  # reserved for overriding previous parameters
+                        ensure[atompar].append(smartsgroup)
                     # Each "hit" is a tuple of atom indices that matched the smarts
                     # The length of each "hit" is the number of atoms in the smarts
                     for hit in hits:
