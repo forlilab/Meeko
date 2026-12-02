@@ -478,16 +478,11 @@ class MoleculePreparation:
 
             atom_params.update(d)
 
+        if "add_atom_params" in atom_params:
+            raise ValueError("'add_atom_types' key is reserved for add_atom_types feature")
+
         if add_atom_types is not None:
-            key = "add_atom_types"
-            attempts = 99
-            for attempt_index in range(attempts):
-                if key not in atom_params:
-                    atom_params[key] = add_atom_types
-                    break
-                key = f"add_atom_types_{attempt_index}"
-            if key == f"add_atom_types_{attempts}":
-                raise RuntimeError("could not find a key for add atom types, tried up to {key}")
+            atom_params["add_atom_types"] = add_atom_types
 
         return atom_params
 
