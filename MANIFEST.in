@@ -5,6 +5,7 @@ include test/*
 include test/flexibility_data/*
 include test/macrocycle_data/*
 include test/polymer_data/*
+include test/prody_data/*
 include test/rdkitmol_from_docking_data/*
 include test/small_cycle_data/*
 include example/*
@@ -14,3 +15,5 @@ include meeko/data/params/*
 include meeko/data/mk_config/*
 include meeko/tmp/*
 include meeko/utils/*
+include meeko/_prody/LICENSE
+include meeko/_prody/README.md

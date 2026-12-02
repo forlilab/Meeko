@@ -1,0 +1,447 @@
+{
+ "gemmi_reference": {
+  "cases": {
+   "has-altloc_gemmi.cif.gz": {
+    "coords": "d3039f64431c2f23",
+    "n_atoms": 49,
+    "serials": "8c1b51b27fbab14d"
+   },
+   "pdb2k39_truncated_gemmi.cif.gz": {
+    "coords": "c0c93591e55a010f",
+    "n_atoms": 167,
+    "serials": "337b8a0516b4dd60"
+   },
+   "ubi_gemmi.cif.gz": {
+    "coords": "e24e2674c34f65f4",
+    "n_atoms": 683,
+    "serials": "3bd07f4743916d40"
+   },
+   "ubi_gemmi_eof.cif.gz": {
+    "coords": "e24e2674c34f65f4",
+    "n_atoms": 683,
+    "serials": "3bd07f4743916d40"
+   },
+   "ubi_gemmi_wrapped.cif.gz": {
+    "coords": "e24e2674c34f65f4",
+    "n_atoms": 683,
+    "serials": "3bd07f4743916d40"
+   }
+  },
+  "generated_with": "gemmi 0.7.5"
+ },
+ "prody_reference": {
+  "cases": {
+   "icode_altloc.pdb.gz": {
+    "expected": {
+     "coords": "d0cee470b5733119",
+     "getAltlocs": "a4b732bf03fed337",
+     "getBetas": "789361e5fd20f00d",
+     "getCharges": "969dc958ce853174",
+     "getChids": "e281feb75853fc70",
+     "getElements": "58e52e4a4d594b3c",
+     "getFlags:hetatm": "47946b39bc63c4aa",
+     "getFlags:pdbter": "47946b39bc63c4aa",
+     "getIcodes": "3ee96bf1fbda6df4",
+     "getNames": "aaf8c5c95dc220da",
+     "getOccupancies": "e4bc0e2bba391223",
+     "getResnames": "3cb1cce91af3ef2f",
+     "getResnums": "a32628f5e20a6034",
+     "getSegnames": "5baac99c8705820b",
+     "getSerials": "2078e6f6b3efba90",
+     "hierview": "2b59fb0ac446e3c4",
+     "n_atoms": 52,
+     "n_csets": 1,
+     "title": "icode_altloc"
+    },
+    "file": "icode_altloc.pdb.gz",
+    "kwargs": {}
+   },
+   "icode_altloc.pdb.gz altloc=B": {
+    "expected": {
+     "coords": "3b326fad258910f2",
+     "getAltlocs": "51d3c8014f40e17a",
+     "getBetas": "789361e5fd20f00d",
+     "getCharges": "969dc958ce853174",
+     "getChids": "e281feb75853fc70",
+     "getElements": "58e52e4a4d594b3c",
+     "getFlags:hetatm": "47946b39bc63c4aa",
+     "getFlags:pdbter": "47946b39bc63c4aa",
+     "getIcodes": "3ee96bf1fbda6df4",
+     "getNames": "aaf8c5c95dc220da",
+     "getOccupancies": "e2f13905653c50e3",
+     "getResnames": "3cb1cce91af3ef2f",
+     "getResnums": "a32628f5e20a6034",
+     "getSegnames": "5baac99c8705820b",
+     "getSerials": "2078e6f6b3efba90",
+     "hierview": "2b59fb0ac446e3c4",
+     "n_atoms": 52,
+     "n_csets": 1,
+     "title": "icode_altloc"
+    },
+    "file": "icode_altloc.pdb.gz",
+    "kwargs": {
+     "altloc": "B"
+    }
+   },
+   "icode_altloc.pdb.gz altloc=all": {
+    "expected": {
+     "coords": "ac4831f9db71ad8a",
+     "getAltlocs": "15ac23b4d4b47aa7",
+     "getBetas": "1cc4bb7546e2ae25",
+     "getCharges": "c4b9a97826c8e0f6",
+     "getChids": "ec84cc34b7f1bfd4",
+     "getElements": "2d90674a21c13f33",
+     "getFlags:hetatm": "9c11628164e89b87",
+     "getFlags:pdbter": "9c11628164e89b87",
+     "getIcodes": "992d126608a8324f",
+     "getNames": "7c7e0bc197f5127c",
+     "getOccupancies": "9221bb9ef7d4858f",
+     "getResnames": "081e7807040668c8",
+     "getResnums": "b792f97fef5d8a2b",
+     "getSegnames": "8f4c0df26e678566",
+     "getSerials": "e51a542703ed3c75",
+     "hierview": "ad7fcd2d3c701a48",
+     "n_atoms": 55,
+     "n_csets": 1,
+     "title": "icode_altloc"
+    },
+    "file": "icode_altloc.pdb.gz",
+    "kwargs": {
+     "altloc": "all"
+    }
+   },
+   "mmcif_1ake_chimerax.cif.gz": {
+    "expected": {
+     "coords": "ed5eef8971a03a11",
+     "getAltlocs": "592bd57fc2efd6e2",
+     "getBetas": "2d51fb1801dcb1b2",
+     "getCharges": null,
+     "getChids": "58a6d2d26b6d4eca",
+     "getElements": "be6183cab136e724",
+     "getFlags:hetatm": "0011325f97467e58",
+     "getFlags:pdbter": "e736484e8b162ca5",
+     "getIcodes": "c458fd1ef334e86b",
+     "getNames": "4e6caa31367a4faf",
+     "getOccupancies": "ae78d3d4b1bd6773",
+     "getResnames": "509bbb68d1efca55",
+     "getResnums": "e49042cd872ae215",
+     "getSegnames": "7386174b98a381fe",
+     "getSerials": "0b0deba89a95a79e",
+     "hierview": "96e0013c6d52b888",
+     "n_atoms": 3804,
+     "n_csets": 1,
+     "title": "mmcif_1ake_chimerax"
+    },
+    "file": "mmcif_1ake_chimerax.cif.gz",
+    "kwargs": {}
+   },
+   "mmcif_4ake_scipion.cif.gz": {
+    "expected": {
+     "coords": "fe010f3fdb97084c",
+     "getAltlocs": "e092b0187794a43e",
+     "getBetas": "b5b06a0efb9392df",
+     "getCharges": null,
+     "getChids": "23c24ea0fe6b7f98",
+     "getElements": "4f0b95f19ef5d975",
+     "getFlags:hetatm": "c8a149433f86bf26",
+     "getFlags:pdbter": "60551e2b8f1d07ab",
+     "getIcodes": "2e3168936e4facce",
+     "getNames": "1bf662806fb6a454",
+     "getOccupancies": "1ceae4b9bf335638",
+     "getResnames": "33c15a133ecdf4eb",
+     "getResnums": "0fc127686936fae6",
+     "getSegnames": "f034c15db224b928",
+     "getSerials": "cf820a5f334ee1f2",
+     "hierview": "5491251ede5f96d0",
+     "n_atoms": 3459,
+     "n_csets": 1,
+     "title": "mmcif_4ake_scipion"
+    },
+    "file": "mmcif_4ake_scipion.cif.gz",
+    "kwargs": {}
+   },
+   "pdb1ejg.pdb.gz altloc=all": {
+    "expected": {
+     "coords": "8c5cf873553581e0",
+     "getAltlocs": "ad82edc8e8272587",
+     "getBetas": "b886993454f5331f",
+     "getCharges": "626a305e194e194c",
+     "getChids": "d45a6207a7556cb5",
+     "getElements": "8d8338d7aca5e3ec",
+     "getFlags:hetatm": "aa1874de7f707c0d",
+     "getFlags:pdbter": "56e7d35ab76e7992",
+     "getIcodes": "7010306a7f9b4aab",
+     "getNames": "05c650f1910bdd5e",
+     "getOccupancies": "7f09f1f5c906f420",
+     "getResnames": "cf3126b5288671f9",
+     "getResnums": "d0135efde2e49ceb",
+     "getSegnames": "7010306a7f9b4aab",
+     "getSerials": "342d75612a376818",
+     "hierview": "fbd8442be53f6435",
+     "n_atoms": 831,
+     "n_csets": 1,
+     "title": "1ejg"
+    },
+    "file": "pdb1ejg.pdb.gz",
+    "kwargs": {
+     "altloc": "all"
+    }
+   },
+   "pdb1ejg_oneatom.pdb.gz": {
+    "expected": {
+     "coords": "7789125136e85ce6",
+     "getAltlocs": "021af32a111402f2",
+     "getBetas": "305a88abbf56c7de",
+     "getCharges": "b9ca85af82244f1c",
+     "getChids": "02f5d687a38e5201",
+     "getElements": "7d49aa9a3ce1135c",
+     "getFlags:hetatm": "4070c40ffe911dbc",
+     "getFlags:pdbter": "4070c40ffe911dbc",
+     "getIcodes": "3f047568ef76461e",
+     "getNames": "7d49aa9a3ce1135c",
+     "getOccupancies": "4634ea83a5a68550",
+     "getResnames": "facde519e265219f",
+     "getResnums": "537aac837251469f",
+     "getSegnames": "3f047568ef76461e",
+     "getSerials": "537aac837251469f",
+     "hierview": "6035c893cc400c06",
+     "n_atoms": 1,
+     "n_csets": 1,
+     "title": "pdb1ejg_oneatom"
+    },
+    "file": "pdb1ejg_oneatom.pdb.gz",
+    "kwargs": {}
+   },
+   "pdb1ubi.pdb.gz": {
+    "expected": {
+     "coords": "e24e2674c34f65f4",
+     "getAltlocs": "78958da1880131bd",
+     "getBetas": "4aa1142c472d8807",
+     "getCharges": "91a766090acb5a9e",
+     "getChids": "430435a37679748e",
+     "getElements": "29d1b4844aada916",
+     "getFlags:hetatm": "138be2560831e5e3",
+     "getFlags:pdbter": "a905043502aa0393",
+     "getIcodes": "5dc4556b94b9e781",
+     "getNames": "a90ff5c778c0dcd3",
+     "getOccupancies": "0d4229aea8e7bce9",
+     "getResnames": "24e4ca3f0f90c962",
+     "getResnums": "77640e1a5363ca51",
+     "getSegnames": "5dc4556b94b9e781",
+     "getSerials": "7a99a76bc53c0a7b",
+     "hierview": "8c0269308aa6e8ae",
+     "n_atoms": 683,
+     "n_csets": 1,
+     "title": "1ubi"
+    },
+    "file": "pdb1ubi.pdb.gz",
+    "kwargs": {}
+   },
+   "pdb2k39_truncated.pdb.gz": {
+    "expected": {
+     "coords": "c0c93591e55a010f",
+     "getAltlocs": "58aa175b578e7a4f",
+     "getBetas": "01233094940d85f8",
+     "getCharges": "01233094940d85f8",
+     "getChids": "eff0508fe7af4b3c",
+     "getElements": "9d79b62c127dabc9",
+     "getFlags:hetatm": "041be247fc8d9d20",
+     "getFlags:pdbter": "9e10af2fed394ec5",
+     "getIcodes": "c95b80508b3bf522",
+     "getNames": "9a03940f6edd9cf1",
+     "getOccupancies": "30ed59c138c9db2d",
+     "getResnames": "d3b44c7af8d5aba0",
+     "getResnums": "32b382192865a21b",
+     "getSegnames": "c95b80508b3bf522",
+     "getSerials": "337b8a0516b4dd60",
+     "hierview": "673ce40eefe52c23",
+     "n_atoms": 167,
+     "n_csets": 3,
+     "title": "pdb2k39_truncated"
+    },
+    "file": "pdb2k39_truncated.pdb.gz",
+    "kwargs": {}
+   },
+   "pdb2k39_truncated.pdb.gz model=2": {
+    "expected": {
+     "coords": "cc0001ae360c9080",
+     "getAltlocs": "58aa175b578e7a4f",
+     "getBetas": "01233094940d85f8",
+     "getCharges": "01233094940d85f8",
+     "getChids": "eff0508fe7af4b3c",
+     "getElements": "9d79b62c127dabc9",
+     "getFlags:hetatm": "041be247fc8d9d20",
+     "getFlags:pdbter": "9e10af2fed394ec5",
+     "getIcodes": "c95b80508b3bf522",
+     "getNames": "9a03940f6edd9cf1",
+     "getOccupancies": "30ed59c138c9db2d",
+     "getResnames": "d3b44c7af8d5aba0",
+     "getResnums": "32b382192865a21b",
+     "getSegnames": "c95b80508b3bf522",
+     "getSerials": "337b8a0516b4dd60",
+     "hierview": "673ce40eefe52c23",
+     "n_atoms": 167,
+     "n_csets": 1,
+     "title": "pdb2k39_truncated"
+    },
+    "file": "pdb2k39_truncated.pdb.gz",
+    "kwargs": {
+     "model": 2
+    }
+   },
+   "pdb3mht.pdb.gz": {
+    "expected": {
+     "coords": "e1b2add117a3c9d3",
+     "getAltlocs": "6ea6e1693b642db0",
+     "getBetas": "c7dbf664c9ed0d29",
+     "getCharges": "522149356b3e9917",
+     "getChids": "110117c9276e2510",
+     "getElements": "1a5b920b0a52cadb",
+     "getFlags:hetatm": "5db47b89b7db16e6",
+     "getFlags:pdbter": "81732ef0258a0111",
+     "getIcodes": "1b0864915ef98b4f",
+     "getNames": "323c1bf4118ee729",
+     "getOccupancies": "822760d9cb59d926",
+     "getResnames": "e3671ebc4832e609",
+     "getResnums": "fd16aa706e60904b",
+     "getSegnames": "1b0864915ef98b4f",
+     "getSerials": "a01ce59adb1b6a50",
+     "hierview": "4e0c1702fe41d92f",
+     "n_atoms": 3211,
+     "n_csets": 1,
+     "title": "3mht"
+    },
+    "file": "pdb3mht.pdb.gz",
+    "kwargs": {}
+   },
+   "pdb3mht.pdb.gz altloc=all": {
+    "expected": {
+     "coords": "e1b2add117a3c9d3",
+     "getAltlocs": "6ea6e1693b642db0",
+     "getBetas": "c7dbf664c9ed0d29",
+     "getCharges": "522149356b3e9917",
+     "getChids": "110117c9276e2510",
+     "getElements": "1a5b920b0a52cadb",
+     "getFlags:hetatm": "5db47b89b7db16e6",
+     "getFlags:pdbter": "81732ef0258a0111",
+     "getIcodes": "1b0864915ef98b4f",
+     "getNames": "323c1bf4118ee729",
+     "getOccupancies": "822760d9cb59d926",
+     "getResnames": "e3671ebc4832e609",
+     "getResnums": "fd16aa706e60904b",
+     "getSegnames": "1b0864915ef98b4f",
+     "getSerials": "a01ce59adb1b6a50",
+     "hierview": "4e0c1702fe41d92f",
+     "n_atoms": 3211,
+     "n_csets": 1,
+     "title": "3mht"
+    },
+    "file": "pdb3mht.pdb.gz",
+    "kwargs": {
+     "altloc": "all"
+    }
+   },
+   "pdb5fc2_sep_modres.pdb.gz": {
+    "expected": {
+     "coords": "ad6540ba039cbdb3",
+     "getAltlocs": "021af32a111402f2",
+     "getBetas": "17ef2e7664f2ffa1",
+     "getCharges": "b9ca85af82244f1c",
+     "getChids": "02f5d687a38e5201",
+     "getElements": "3bc87e683dec4827",
+     "getFlags:hetatm": "4070c40ffe911dbc",
+     "getFlags:pdbter": "4070c40ffe911dbc",
+     "getIcodes": "3f047568ef76461e",
+     "getNames": "91ac669720a7734c",
+     "getOccupancies": "c01b9f2108793944",
+     "getResnames": "f4a2dcb5b59ed3e1",
+     "getResnums": "537aac837251469f",
+     "getSegnames": "3f047568ef76461e",
+     "getSerials": "537aac837251469f",
+     "hierview": "a5de9b92740098c4",
+     "n_atoms": 1,
+     "n_csets": 1,
+     "title": "pdb5fc2_sep_modres"
+    },
+    "file": "pdb5fc2_sep_modres.pdb.gz",
+    "kwargs": {}
+   },
+   "pdb6flr_B234.pdb.gz": {
+    "expected": {
+     "coords": "0cf32a95510c892d",
+     "getAltlocs": "02f5d687a38e5201",
+     "getBetas": "f0f4862fbf47f3ec",
+     "getCharges": "b9ca85af82244f1c",
+     "getChids": "c5a3ae1714ea6aaf",
+     "getElements": "3bc87e683dec4827",
+     "getFlags:hetatm": "4070c40ffe911dbc",
+     "getFlags:pdbter": "4070c40ffe911dbc",
+     "getIcodes": "3f047568ef76461e",
+     "getNames": "91ac669720a7734c",
+     "getOccupancies": "4634ea83a5a68550",
+     "getResnames": "8444bccb6b36a627",
+     "getResnums": "30e35f9d58db9b40",
+     "getSegnames": "3f047568ef76461e",
+     "getSerials": "537aac837251469f",
+     "hierview": "70a6d3237c24e29e",
+     "n_atoms": 1,
+     "n_csets": 2,
+     "title": "pdb6flr_B234"
+    },
+    "file": "pdb6flr_B234.pdb.gz",
+    "kwargs": {}
+   },
+   "pdbRTER.pdb.gz": {
+    "expected": {
+     "coords": "2a20dfcd70f00b68",
+     "getAltlocs": "7ff9c1ed014d2b33",
+     "getBetas": "60070955c716b046",
+     "getCharges": "7890a65ecf40c873",
+     "getChids": "8c886fa51008e7b1",
+     "getElements": "bf7e87c5318f14c9",
+     "getFlags:hetatm": "f7c12d2e0195f939",
+     "getFlags:pdbter": "3982c4d7cce3530f",
+     "getIcodes": "bf7e87c5318f14c9",
+     "getNames": "5fb7028bae624ac2",
+     "getOccupancies": "60070955c716b046",
+     "getResnames": "09a6c2f69e52484e",
+     "getResnums": "27bf783d63eb5a94",
+     "getSegnames": "bf7e87c5318f14c9",
+     "getSerials": "d1a06035d2d752cd",
+     "hierview": "0451787f638d9f92",
+     "n_atoms": 42,
+     "n_csets": 1,
+     "title": "RTER"
+    },
+    "file": "pdbRTER.pdb.gz",
+    "kwargs": {}
+   },
+   "pdb_modres_ncaa.pdb.gz": {
+    "expected": {
+     "coords": "6a2b719ca0a28efb",
+     "getAltlocs": "021af32a111402f2",
+     "getBetas": "17ef2e7664f2ffa1",
+     "getCharges": "b9ca85af82244f1c",
+     "getChids": "02f5d687a38e5201",
+     "getElements": "3bc87e683dec4827",
+     "getFlags:hetatm": "4070c40ffe911dbc",
+     "getFlags:pdbter": "4070c40ffe911dbc",
+     "getIcodes": "3f047568ef76461e",
+     "getNames": "91ac669720a7734c",
+     "getOccupancies": "c01b9f2108793944",
+     "getResnames": "9a97d137ea712483",
+     "getResnums": "537aac837251469f",
+     "getSegnames": "3f047568ef76461e",
+     "getSerials": "537aac837251469f",
+     "hierview": "bc92a24092694b19",
+     "n_atoms": 1,
+     "n_csets": 1,
+     "title": "pdb_modres_ncaa"
+    },
+    "file": "pdb_modres_ncaa.pdb.gz",
+    "kwargs": {}
+   }
+  },
+  "generated_with": "ProDy 2.6.1"
+ }
+}

@@ -34,22 +34,17 @@ which can be installed from PyPI with `pip`:
 
    pip install scipy rdkit gemmi tqdm
 
+To read PDB and mmCIF files (``mk_prepare_receptor.py -i``) and for tethered
+docking, Meeko includes the PDB and mmCIF parsers of
+`ProDy <http://www.bahargroup.org/prody/>`_, so ProDy does not need to be
+installed. ``Polymer.from_prody()`` also accepts objects created with ProDy
+itself.
+
 If using Python 3.8 or 3.9, please see :ref:`suport-py38` for details. 
 
 
 Optional dependencies
 ---------------------
-
-Although optional, ProDy is installed by the conda-forge recipe.
-Meeko uses Prody to parse PDB and mmCIF files. Without prody, PDB files
-can be parsed with the command line option ``--read_pdb`` and with the Python
-method ``Polymer.from_pdb_string()``. However, without ProDy it
-won't be possible to read mmCIF files or use tethered docking.
-Prody is available on PyPI and conda-forge for (at least) Python 3.11 and 3.12.
-
-.. code-block:: bash
-
-   pip install prody
 
 Espaloma can be used to assign partal charges and proper torsion parameters.
 These parameters are useful only for development.

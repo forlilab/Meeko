@@ -34,7 +34,6 @@ Download or copy the following environment specification into a file named ``env
      - chemicalite
      - pip:
         - ringtail
-        - git+https://github.com/prody/ProDy.git@main#egg=prody
 
 Then, create the environment using:
 
@@ -135,7 +134,7 @@ Starting from a provided PDB file at ``Meeko/example/tutorial1/input_files/1iep_
 
 Here, we use ``-o`` to set the basename of the output files to ``rec_1iep`` with request ``-p``. The execution will generate only the receptor PDBQT file, ``rec_1iep.pdbqt``. 
 
-Note that ``--read_pdb``, which uses the PDB parser in RDKit, is not the only way for ``mk_prepare_receptor.py`` to parse a receptor PDB file. The alternate is ``-i`` (short for ``--read_with_prody``) and it requires ProDy as an additional dependency. If you wish to use the ProDy parser, run ``pip install prody`` to install ProDy. 
+Note that ``--read_pdb``, which uses the PDB parser in RDKit, is not the only way for ``mk_prepare_receptor.py`` to parse a receptor PDB file. The alternate is ``-i`` (short for ``--read_with_prody``), which uses the PDB parser of ProDy included in Meeko. 
 
 To generate the TXT file that has the box dimension, we must find a way to define the wanted docking box. In this example, we will use a provided PDB file of ligand Imatinib at ``Meeko/example/tutorial1/input_files/xray-imatinib.pdb`` that has been aligned to the expected binding site of the provided receptor PDB file. 
 
