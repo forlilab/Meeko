@@ -1694,7 +1694,7 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
             self.add_atom(
                 atom_index=idx,
                 pdbinfo=rdkitutils.getPdbInfoNoNull(a),
-                charge=charges[idx],
+                charge=float(charges[idx]),  # numpy objs (e.g. from espaloma_onnx) are not JSON serializable
                 coord=coords[idx],
                 atomic_num=a.GetAtomicNum(),
                 is_ignore=False,
