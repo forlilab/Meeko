@@ -7,6 +7,7 @@
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from collections import defaultdict
+from functools import lru_cache
 from dataclasses import asdict, dataclass, field
 import json
 eol="\n"
@@ -41,6 +42,12 @@ else:
 from .utils import rdkitutils
 
 logger = logging.getLogger(__name__)
+
+
+@lru_cache(maxsize=None)
+def _mol_from_smarts(smarts: str):
+    return Chem.MolFromSmarts(smarts)
+
 
 # region DEFAULT VALUES
 DEFAULT_PDBINFO = None
@@ -1878,7 +1885,7 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
         -------
         The substruct matches in the RDKit Mol for the given SMARTS.
         """
-        p = Chem.MolFromSmarts(smarts)
+        p = _mol_from_smarts(smarts)
         # the default maxMatches is 1000, which is insufficient for very large molecules
         # a very flexible smarts "[*]~[*]~[*](~[*])~[*]~[*]" produced 2.1 M matches
         # with a molecule (protein) consisting of 10k arginines. The default herein
