@@ -5,12 +5,6 @@
 #
 
 import numpy as np
-try:
-    import pandas as pd
-    _got_pandas = True
-except ImportError as error:
-    _got_pandas = False
-    _pandas_import_error = error
 
 from .interactions import Hydrophobic, Reactive, Metal
 from .interactions import HBDonor, HBAcceptor, WaterDonor, WaterAcceptor
@@ -93,8 +87,7 @@ class FingerprintInteractions:
 
         """
 
-        if not _got_pandas:
-            raise _pandas_import_error
+        import pandas as pd  # imported here: pandas is slow to import
 
         count = 0
         resid_to_idx_encoder = {}

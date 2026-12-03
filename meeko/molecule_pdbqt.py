@@ -9,7 +9,6 @@ import os
 from collections import defaultdict
 
 import numpy as np
-from scipy import spatial
 
 from .utils.covalent_radius_table import covalent_radius
 from .utils.autodock4_atom_types_elements import autodock4_atom_types_elements
@@ -307,8 +306,10 @@ def _read_ligand_pdbqt_file(pdbqt_string, poses_to_read=-1, energy_range=-1, is_
 
 
 def _identify_bonds(atom_idx, positions, atom_types):
+    from scipy.spatial import cKDTree  # imported here: scipy is slow to import
+
     bonds = defaultdict(list)
-    KDTree = spatial.cKDTree(positions)
+    KDTree = cKDTree(positions)
     bond_allowance_factor = 1.1
     # If we ask more than the number of coordinates/element
     # in the BHTree, we will end up with some inf values
@@ -364,7 +365,8 @@ class PDBQTMolecule:
             raise RuntimeError('read 0 atoms. Consider PDBQTMolecule.from_file(fname)')
 
         # Build KDTrees for each pose (search closest atoms by distance)
-        self._KDTrees = [spatial.cKDTree(positions) for positions in self._positions]
+        from scipy.spatial import cKDTree  # imported here: scipy is slow to import
+        self._KDTrees = [cKDTree(positions) for positions in self._positions]
 
         # Identify bonds in the ligands
         if not skip_typing:
