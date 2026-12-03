@@ -303,7 +303,7 @@ def deprotonate(mol: Chem.Mol, acidic_proton_loc: dict[str, int] = None) -> Chem
         acidic_protons_idx.update(match[idx] for match in mol.GetSubstructMatches(qmol))
     
     if not acidic_protons_idx:
-        logger.warning(f"Molecule doesn't contain matching atoms for acidic_proton_loc:" + 
+        logger.debug(f"Molecule doesn't contain matching atoms for acidic_proton_loc:" + 
                         f"{acidic_proton_loc}" + 
                         f"-> deprotonate returning original mol... ")
         return mol

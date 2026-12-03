@@ -1202,34 +1202,17 @@ class Polymer(BaseJSONParsable):
         
         if unknown_res_from_input:
             unknown_valid_res_from_input = {k: v for k, v in unknown_res_from_input.items() if v != "UNL"}
-            if unknown_valid_res_from_input: 
-                err += f"Input residues {unknown_valid_res_from_input} not in residue_templates" + eol
+            resids_by_unknown_res = {}
+            for res_id, resname in unknown_res_from_input.items():
+                resids_by_unknown_res.setdefault(resname, [])
+                resids_by_unknown_res[resname].append(res_id)
+            for resname, resids in resids_by_unknown_res.items():
+                print(f"Residue name {resname} templated from PDB CCD for {' '.join(resids)}")
             UNL_from_input = {k: v for k, v in unknown_res_from_input.items() if v == "UNL"}
             if UNL_from_input: 
                 err += f"Input residues {UNL_from_input} do not have a concrete definition" + eol
         
-        unknown_res_from_assign = {}
-        if set_template:
-            unknown_res_from_assign = {res_id: resn for res_id, resn in set_template.items() if resn not in supported_resnames}
-            unknown_valid_res_from_assign = {k: v for k, v in unknown_res_from_assign.items() if v != "UNL"}
-            if unknown_valid_res_from_assign: 
-                err += f"Input residues {unknown_valid_res_from_assign} not in residue_templates" + eol
-            UNL_from_assign = {k: v for k, v in unknown_res_from_assign.items() if v == "UNL"}
-            if UNL_from_assign: 
-                err += f"Input residues {UNL_from_assign} do not have a concrete definition" + eol
-        
-        if err:
-            if "UNL" in err: 
-                err += "Resdiues that are named UNL can't be parameterized. " + eol
-                rec = "1. (to parameterize the residues) Use --set_template to specify valid residue names, " + eol
-                rec += "2. (to skip the residues) Use --delete_residues to ignore them. Residues will be deleted from the prepared receptor. "
-                raise PolymerCreationError(err, rec)
-
-            warnings.warn(err, RuntimeWarning)
-            warnings.warn("Trying to resolve unknown residues by building chemical templates... ", RuntimeWarning)
-
             all_unknown_res = unknown_res_from_input.copy()
-            all_unknown_res.update(unknown_res_from_assign)
 
             bonded_unknown_res = {res_id: all_unknown_res[res_id] for res_id in all_unknown_res 
                                   if any(res_id in respair for respair in bonds)}
@@ -1278,6 +1261,13 @@ class Polymer(BaseJSONParsable):
                                             + "Generation of chemical templates with modified backbones, which involves guessing of linker positions and types, are not currently supported. ", 
                                             "1. (to parameterize the residues) Use --add_templates to pass the additional templates with valid linker_labels, " + eol
                                             + "2. (to skip the residues) Use --delete_residues to ignore them. Residues will be deleted from the prepared receptor. ")
+
+        if err:
+            if "UNL" in err: 
+                err += "Resdiues that are named UNL can't be parameterized. " + eol
+                rec = "1. (to parameterize the residues) Use --set_template to specify valid residue names, " + eol
+                rec += "2. (to skip the residues) Use --delete_residues to ignore them. Residues will be deleted from the prepared receptor. "
+                raise PolymerCreationError(err, rec)
 
         self.monomers, self.log = self._get_monomers(
             raw_input_mols,
