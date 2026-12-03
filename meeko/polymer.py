@@ -1212,10 +1212,6 @@ class Polymer(BaseJSONParsable):
             if UNL_from_input: 
                 err += f"Input residues {UNL_from_input} do not have a concrete definition" + eol
         
-
-            #warnings.warn(err, RuntimeWarning)
-            #warnings.warn("Trying to resolve unknown residues by building chemical templates... ", RuntimeWarning)
-
             all_unknown_res = unknown_res_from_input.copy()
 
             bonded_unknown_res = {res_id: all_unknown_res[res_id] for res_id in all_unknown_res 
