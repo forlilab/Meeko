@@ -13,6 +13,16 @@ from importlib.resources import files
 
 SUPPORTED_ELEMENTS = frozenset(["H", "C", "N", "O", "F", "P", "S", "Cl", "Br", "I"])
 
+# Boron, Silicon, and Selenium are rare but sometimes appear in screening
+# or benchmarking datasets. Here, we pretend that Se is S, Si is C,
+# and let B go through even tough the model has never seen it in training.
+# This is questionable but convenient. Tested with a few Boron molecules
+# and the partial charge on B is close enough to zero that it shouldn't be
+# disastrous. Closer to zero with espaloma_onnx than espaloma.
+USE_ANYWAY = frozenset(["B", "Si", "Se"])  # not in espaloma training set
+SUPPORTED_ELEMENTS = SUPPORTED_ELEMENTS.union(USE_ANYWAY)
+ALIASES = lambda x: {14: 6, 34: 16}.get(x, x)
+
 _N_FEATURES = 116
 
 # one-hot position (offset from 111) of each hybridization; None means all zeros
@@ -60,7 +70,7 @@ def _featurize(mol, total_charge=None):
         if hybridization not in _HYBRIDIZATION:
             raise ValueError(f"Unsupported hybridization {hybridization} on atom {i}")
 
-        h0[i, atom.GetAtomicNum()] = 1.0
+        h0[i, ALIASES(atom.GetAtomicNum())] = 1.0
         h0[i, 100:111] = [
             atom.GetTotalDegree(),
             atom.GetTotalValence(),
