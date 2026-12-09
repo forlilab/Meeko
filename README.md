@@ -60,7 +60,7 @@ mk_prepare_ligand.py -i molecule.sdf -o molecule.pdbqt
 Parameterizing a receptor with a flexible sidechain and writing a PDBQT file
 as well as a JSON file that stores the entire receptor datastructure. In this
 example, the `-o` option sets the output base name, `-j` triggers writing the
-.json file, `-p` triggers writting the .pdbqt file, and `-f` makes residue
+.json file, `-p` triggers writing the .pdbqt file, and `-f` makes residue
 42 in chain A flexible.
 
 ```bash
