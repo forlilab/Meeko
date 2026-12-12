@@ -1,40 +1,16 @@
 from collections import namedtuple
 import logging
 from rdkit import Chem
-from rdkit.Chem import AllChem, rdGeometry
+from rdkit.Chem import AllChem, rdGeometry, rdChemReactions
 import warnings
+from .utils.geomutils import kabsch
+from .polymer import find_graph_paths
 
 logger = logging.getLogger(__name__)
 
 from collections import defaultdict
 def nested_dict():
     return defaultdict(nested_dict)
-
-
-
-# class CovLigandPrepared(object):
-
-#     """ container class to store the prepared ligand molecule with associated information"""
-#     def __init__(self, mol, res_id, at_names, smarts, indices, smarts_indices):
-#         self.mol = mol
-#         self.res_id = res_id
-#         self.at_names = at_names
-#         self.smarts = smarts
-#         self.indices = indices
-#         self.smarts_indices = smarts_indices
-
-#     @property
-#     def label(self):
-#         """ DOCUMENTATION GOES HERE """
-#         pass
-
-#     @property
-#     def label(self):
-#         """ DOCUMENTATION GOES HERE """
-#         pass
-
-
-
 
 
 CovLigandPrepared = namedtuple("CovalentLigandPrepared", ["mol", "res_id", "at_names", "smarts", "smarts_indices", "indices", "label"])
@@ -202,3 +178,54 @@ class CovalentBuilder(object):
             raise RuntimeError(msg)
         residue = (chain, res, num, a1, a2)
         return residue
+
+
+def react_and_anchor(anchor_mol, ligand, smarts_rxn, scrub, align_atoms):
+    rxn = rdChemReactions.ReactionFromSmarts(smarts_rxn)
+    if len(rxn.GetProducts()) != 1:
+        raise ValueError(f"reaction {smarts_rxn} must have one product, but has {len(rxn.GetProducts())}")
+    if len(rxn.GetReactants()) != 2:
+        raise ValueError(f"reaction {smarts_rxn} must have two reactants, but has {len(rxn.GetReactants())}")
+    products = rxn.RunReactants([anchor_mol, ligand])
+    # todo: enumerate chiral products
+    newmols = []
+    for product in products:
+        mol = product[0]
+        to_anchor = {}
+        for i, atom in enumerate(mol.GetAtoms()):
+            if atom.HasProp("react_idx") and atom.GetIntProp("react_idx") == 0:
+                to_anchor[atom.GetIdx()] = atom.GetIntProp("react_atom_idx") 
+        to_live = {j: i for i, j in to_anchor.items()}
+        scrubbed_mols = scrub(mol)
+        for newmol in scrubbed_mols:
+            mapping = newmol.GetSubstructMatch(mol)
+            anchor_pos = anchor_mol.GetConformer().GetPositions()[align_atoms]
+            live_atoms = [mapping[to_live[i]] for i in align_atoms]
+            mov_pos = newmol.GetConformer().GetPositions()
+            mov_pos_sel = mov_pos[live_atoms]
+            R, t = kabsch(mov_pos_sel, anchor_pos)
+            new_pos = mov_pos @ R.T + t
+            conformer = newmol.GetConformer()
+            for i, xyz in enumerate(new_pos):
+                xyz = [xyz[0], xyz[1], xyz[2]]
+                conformer.SetAtomPosition(i, xyz)
+            newmols.append(newmol) 
+    return newmols
+
+
+def get_reacted_monomers(monomer, ligand, smarts_rxn, scrub):
+    inv = {j: i for i, j in monomer.molsetup_mapidx.items()}
+    link_atoms = [inv[i] for i in monomer.template.link_labels]
+    graph = {atom.index: atom.graph for atom in monomer.molsetup.atoms}
+    align_atoms = set()
+    for i in range(len(link_atoms) - 1):
+        start_node = link_atoms[i]
+        end_nodes = [k for (j, k) in enumerate(link_atoms) if j != i]
+        backbone = find_graph_paths(graph, start_node, end_nodes)
+        for path in backbone:
+            for index in path:
+                align_atoms.add(index)
+    align_atoms = list(align_atoms)
+    anchor_mol = monomer.molsetup.mol 
+    mols = react_and_anchor(anchor_mol, ligand, smarts_rxn, scrub, align_atoms)
+    return mols

@@ -481,3 +481,46 @@ def ellipticGaussian(coord, pseudo, planeVec, centroid=None, dist=None, elliptic
     gvalue = gaussian(d, ymax = g_ymax, center = g_center,
             spread=g_spread, invert=g_invert)
     return gvalue
+
+def kabsch(P, Q):
+    """
+    Find the optimal rotation R and translation t that align P onto Q,
+    minimizing RMSD, so that  P @ R.T + t ≈ Q.
+
+    Parameters
+    ----------
+    P, Q : (N, D) arrays of corresponding points (D is usually 3)
+
+    Returns
+    -------
+    R : (D, D) rotation matrix (det = +1)
+    t : (D,) translation vector
+    rmsd : float
+    """
+    P = np.asarray(P, dtype=float)
+    Q = np.asarray(Q, dtype=float)
+    assert P.shape == Q.shape
+
+    # 1. Center both point sets on their centroids
+    p_mean = P.mean(axis=0)
+    q_mean = Q.mean(axis=0)
+    Pc = P - p_mean
+    Qc = Q - q_mean
+
+    # 2. Covariance matrix
+    H = Pc.T @ Qc
+
+    # 3. SVD
+    U, S, Vt = np.linalg.svd(H)
+
+    # 4. Correct for reflection so that det(R) = +1
+    d = np.sign(np.linalg.det(Vt.T @ U.T))
+    D = np.diag([1.0] * (len(S) - 1) + [d])
+
+    # 5. Optimal rotation
+    R = Vt.T @ D @ U.T
+
+    # 6. Translation
+    t = q_mean - R @ p_mean
+
+    return R, t
