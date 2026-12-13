@@ -1731,7 +1731,10 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
                 raise ValueError("Conflicting options: charge_model cannot be espaloma_onnx and read_charges_from_prop cannot both be set.")
 
             try:
-                charges = charges_from_onnx(self.mol, onnx_file)
+                if self.mol.GetNumAtoms() == 1: 
+                    charges = [self.mol.GetAtomWithIdx(0).GetFormalCharge()]
+                else:
+                    charges = charges_from_onnx(self.mol, onnx_file)
             except Exception as e: 
                 print("Espaloma_onnx charge computation failed with with exception:")
                 print(e)
