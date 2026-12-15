@@ -29,3 +29,16 @@ class TestMoleculeSetupInit:
 
     def test_add_bonds(self):
         pass
+
+
+class TestMoleculeSetupRotamers:
+    def test_add_rotamers_repeated_bond(self):
+        molsetup = MoleculeSetup()
+        for i in range(4):
+            molsetup.add_atom(i)
+        for i in range(3):
+            molsetup.add_bond(i, i + 1, rotatable=True)
+
+        with pytest.raises(RuntimeError, match="repeated bond 1-2"):
+            molsetup.add_rotamers([(0, 1, 2, 3), (3, 2, 1, 0)], [0.5, 1.0])
+        assert molsetup.rotamers == []
