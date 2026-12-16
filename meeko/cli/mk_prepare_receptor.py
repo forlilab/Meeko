@@ -601,6 +601,13 @@ def main():
 
     if args.charge_model is not None: 
         mk_config["charge_model"] = args.charge_model
+    # set default charge model json if charge model not specified
+    else: 
+        if args.write_json is not None and args.write_pdbqt is None:
+            mk_config["charge_model"] = "espaloma_onnx"
+            mk_config["compute_charges"] = True
+        else:
+            mk_config["charge_model"] = "gasteiger"
 
     if "charge_model" in mk_config and mk_config["charge_model"] == "read": 
         if args.read_pqr is None:
