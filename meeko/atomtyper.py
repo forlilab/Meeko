@@ -302,7 +302,7 @@ class AtomicGeometry:
         else:
             x = self._calc_x(coords)
             if self.x90:
-                x = np.cross(self.z, x)
+                x = np.cross(z, x)
             y = np.cross(z, x)
             pt = z * distance
             pt = self.rot3D(pt, y, phi)
