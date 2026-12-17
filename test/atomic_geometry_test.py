@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
@@ -39,4 +40,10 @@ def test_offatom_params_with_x90():
     }
     setups = MoleculePreparation(input_offatom_params=params).prepare(mol)
     pseudo = [a for a in setups[0].atoms if a.is_pseudo_atom and a.atom_type == "G"]
-    assert len(pseudo) == 1
+    assert len(pseudo) == 2  # one per C-H
+    # x90 turns the in-plane x axis out of the plane of the molecule
+    pos = mol.GetConformer().GetPositions()
+    normal = np.cross(pos[1] - pos[0], pos[2] - pos[1])
+    normal /= np.linalg.norm(normal)
+    for atom in pseudo:
+        assert abs(np.dot(atom.coord - pos[0], normal)) == pytest.approx(1.0)
