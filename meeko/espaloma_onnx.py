@@ -71,10 +71,12 @@ def _featurize(mol, total_charge=None):
             raise ValueError(f"Unsupported hybridization {hybridization} on atom {i}")
 
         h0[i, ALIASES(atom.GetAtomicNum())] = 1.0
+        explicit_valence = (atom.GetValence(Chem.ValenceType.EXPLICIT)
+                            if hasattr(Chem, "ValenceType") else atom.GetExplicitValence())
         h0[i, 100:111] = [
             atom.GetTotalDegree(),
             atom.GetTotalValence(),
-            atom.GetValence(Chem.ValenceType.EXPLICIT),
+            explicit_valence,
             atom.GetIsAromatic() * 1.0,
             atom.GetMass(),
             *(atom.IsInRingSize(k) * 1.0 for k in range(3, 9)),
