@@ -4,7 +4,7 @@
 # Meeko
 #
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 from .preparation import MoleculePreparation
 from .molsetup import RDKitMoleculeSetup
