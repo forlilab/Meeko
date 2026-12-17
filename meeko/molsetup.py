@@ -847,7 +847,7 @@ class MoleculeSetup(BaseJSONParsable):
         for (idx1, idx2, idx3, idx4), angle in zip(index_list, angle_list):
             bond_id = Bond.get_bond_id(idx2, idx3)
             if bond_id in rotamers:
-                raise RuntimeError("repeated bond %d-$d" % bond_id)
+                raise RuntimeError("repeated bond %d-%d" % bond_id)
             if not self.bond_info[bond_id].rotatable:
                 raise RuntimeError(
                     "trying to add rotamer for non rotatable bond %d-%d" % bond_id
