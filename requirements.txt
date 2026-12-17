@@ -1,6 +1,6 @@
 numpy
 gemmi
-rdkit>=2023.01b1
+rdkit>=2023.9.6
 scipy
 tomli
 tqdm
