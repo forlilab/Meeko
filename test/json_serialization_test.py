@@ -50,6 +50,7 @@ def test_read_v061_polymer():
     with open(ahhy_v061_json) as f:
         json_str = f.read()
     polymer = Polymer.from_json(json_str)
+    assert polymer.bonds == {}
     return
 
 def _as_rdkitjson_v12(mol):
@@ -353,6 +354,31 @@ def test_polymer_encoding_decoding(
 
         # Checks that the two polymers are equal
         check_polymer_equality(decoded_polymer, starting_polymer)
+    assert len(populated_polymer.bonds) > 0
+    return
+
+
+def test_polymer_bonds_roundtrip_preserves_deleted_bonds(caplog):
+    pdb_str = ahhy_example.read_text()
+    starting_polymer = Polymer.from_pdb_string(
+        pdb_str,
+        chem_templates,
+        mk_prep,
+        blunt_ends=[("A:1", 0)],
+        bonds_to_delete=[("A:1", "A:2")],
+    )
+    assert ("A:1", "A:2") not in starting_polymer.bonds
+    assert ("A:2", "A:3") in starting_polymer.bonds
+
+    with caplog.at_level("WARNING"):
+        decoded_polymer = Polymer.from_json(starting_polymer.to_json())
+    assert "Key mismatch for Polymer" not in caplog.text
+    assert decoded_polymer.bonds == starting_polymer.bonds
+    assert ("A:1", "A:2") not in decoded_polymer.bonds
+    assert (
+        decoded_polymer.to_rdkit_mol().GetNumBonds()
+        == starting_polymer.to_rdkit_mol().GetNumBonds()
+    )
     return
 
 
@@ -815,6 +841,9 @@ def check_polymer_equality(
         )
         check_monomer_equality(decoded_obj.monomers[key], starting_obj.monomers[key])
     assert correct_val_type
+
+    # Checks bonds equality
+    assert decoded_obj.bonds == starting_obj.bonds
 
     # Checks log equality
     assert decoded_obj.log == starting_obj.log

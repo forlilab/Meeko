@@ -1315,7 +1315,14 @@ class Polymer(BaseJSONParsable):
     # region JSON-interchange functions
     @classmethod
     def json_encoder(cls, obj: "Polymer") -> Optional[dict[str, Any]]:
-        
+        bonds = (
+            [
+                [list(res_pair), [list(atom_pair) for atom_pair in atom_pairs]]
+                for res_pair, atom_pairs in obj.bonds.items()
+            ]
+            if obj.bonds is not None
+            else None
+        )
         output_dict = {
             "residue_chem_templates": ResidueChemTemplates.json_encoder(
                 obj.residue_chem_templates
@@ -1324,6 +1331,7 @@ class Polymer(BaseJSONParsable):
                 k: Monomer.json_encoder(v)
                 for k, v in obj.monomers.items()
             },
+            "bonds": bonds,
             "log": obj.log,
         }
         return output_dict
@@ -1333,6 +1341,9 @@ class Polymer(BaseJSONParsable):
         "residue_chem_templates",
         "monomers",
         "log",
+    }
+    optional_json_keys = {
+        "bonds",
     }
 
     @classmethod
@@ -1571,6 +1582,14 @@ class Polymer(BaseJSONParsable):
                 residue_key = monomer.residue_template_key
                 monomer.template = templates.get(residue_key, None)
             polymer.monomers[k] = monomer
+        if "bonds" in obj:
+            if obj["bonds"] is None:
+                polymer.bonds = None
+            else:
+                polymer.bonds = {
+                    tuple(res_pair): [tuple(atom_pair) for atom_pair in atom_pairs]
+                    for res_pair, atom_pairs in obj["bonds"]
+                }
         polymer.log = obj["log"]
 
         return polymer
