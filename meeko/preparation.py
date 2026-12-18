@@ -20,6 +20,7 @@ from .atomtyper import AtomTyper
 from .atomtyper import add_crippen_to_molsetup
 from .atomtyper import set_ad4sol_par_including_q
 from .espalomatyper import EspalomaTyper
+from .utils import rdkitutils
 from .bondtyper import BondTyperLegacy
 from .hydrate import HydrateMoleculeLegacy
 from .macrocycle import FlexMacrocycle
@@ -626,23 +627,27 @@ class MoleculePreparation:
 
         # Convert molecule to graph and apply trained Espaloma model
         # skip if charges are read from template
-        if self.dihedral_model == "espaloma" or (self.charge_model == "espaloma" and self.compute_charges):
+        espaloma_charges = self.charge_model == "espaloma" and self.compute_charges
+        if self.dihedral_model == "espaloma" or espaloma_charges:
             if MoleculePreparation._espaloma_typer is None:
                 MoleculePreparation._espaloma_typer = EspalomaTyper()
             self.espaloma_model = MoleculePreparation._espaloma_typer
-            if mol.GetNumAtoms() > 1:
-                molgraph = self.espaloma_model.get_espaloma_graph(setup, charges_only=self.dihedral_model != "espaloma")
 
-        # Grab dihedrals from graph node and set them to the molsetup
+        # Grab dihedrals from the full espaloma graph and set them to the molsetup
         if self.dihedral_model == "espaloma" and mol.GetNumAtoms() > 3:
+            molgraph = self.espaloma_model.get_espaloma_graph(setup)
             self.espaloma_model.set_espaloma_dihedrals(setup, molgraph)
 
-        # Grab charges from graph node and set them to the molsetup
-        if self.charge_model == "espaloma" and self.compute_charges:
-            if mol.GetNumAtoms() > 1:
-                self.espaloma_model.set_espaloma_charges(setup, molgraph)
+        # espaloma can't type metals, their charges are computed without them
+        if espaloma_charges:
+            if mol.GetNumAtoms() == 1:
+                charges = [mol.GetAtomWithIdx(0).GetFormalCharge()]
             else:
-                setup.atoms[0].charge = float(mol.GetAtomWithIdx(0).GetFormalCharge())
+                charges = rdkitutils.compute_charges_without_metals(
+                    setup.mol, self.espaloma_model.get_espaloma_charges
+                )
+            for atom, charge in zip(setup.atoms, charges):
+                atom.charge = float(charge)
         
 
         # restore value of self.compute_charges
