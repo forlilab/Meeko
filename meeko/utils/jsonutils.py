@@ -142,6 +142,7 @@ class BaseJSONParsable(ABC):
 
     # Define in Individual Subclasses 
     expected_json_keys: Optional[frozenset[str]] = None
+    optional_json_keys: frozenset[str] = frozenset()
 
     @abstractmethod
     def json_encoder(cls, obj):
@@ -180,9 +181,9 @@ class BaseJSONParsable(ABC):
             # Log mismatched keys if non-critical 
             obj_dict = json.loads(json_string)
             actual_keys = obj_dict.keys()
-            if actual_keys != cls.expected_json_keys:
-                missing_keys = cls.expected_json_keys - actual_keys
-                extra_keys = actual_keys - cls.expected_json_keys
+            missing_keys = cls.expected_json_keys - actual_keys
+            extra_keys = actual_keys - cls.expected_json_keys - cls.optional_json_keys
+            if missing_keys or extra_keys:
                 logging.warning(
                     f"Key mismatch for {cls.__name__}. "
                     f"Missing keys: {missing_keys}, Extra keys: {extra_keys}."
