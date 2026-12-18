@@ -1734,7 +1734,8 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
                 if self.mol.GetNumAtoms() == 1: 
                     charges = [self.mol.GetAtomWithIdx(0).GetFormalCharge()]
                 else:
-                    charges = charges_from_onnx(self.mol, onnx_file)
+                    charges = rdkitutils.compute_charges_without_metals(
+                        self.mol, lambda mol: charges_from_onnx(mol, onnx_file))
             except Exception as e: 
                 print("Espaloma_onnx charge computation failed with with exception:")
                 print(e)
@@ -1756,15 +1757,15 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
             # ?test?
             # Chem.AssignStereochemistryFrom3D(self.mol)
 
-            mol_off = Molecule.from_rdkit(self.mol, allow_undefined_stereo=True, hydrogens_are_explicit=True)
-
-            try:
-
+            def nagl_charges(mol):
+                mol_off = Molecule.from_rdkit(mol, allow_undefined_stereo=True, hydrogens_are_explicit=True)
                 mol_off.assign_partial_charges(
                     partial_charge_method="openff-gnn-am1bcc-1.0.0.pt"
                     )
+                return mol_off.partial_charges.magnitude.tolist()
 
-                charges = mol_off.partial_charges.magnitude.tolist()
+            try:
+                charges = rdkitutils.compute_charges_without_metals(self.mol, nagl_charges)
             except Exception as e:
                 print("NAGL charge computation failed.")
                 print("Make sure you've installed the latest version of openff")
@@ -1784,7 +1785,7 @@ class RDKitMoleculeSetup(MoleculeSetup, MoleculeSetupExternalToolkit, BaseJSONPa
                 raise ValueError("Conflicting options: charge_model cannot be espaloma_charge and read_charges_from_prop cannot both be set.")
 
             try:
-                charges = charge(self.mol)
+                charges = rdkitutils.compute_charges_without_metals(self.mol, charge)
             except Exception as e:
                 print("Espaloma_charge computation failed.")
                 print("Most likely an issue with the espaloma_charge package")
