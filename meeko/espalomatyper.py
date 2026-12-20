@@ -154,24 +154,34 @@ class EspalomaTyper:
         self.EspalomaGraph = esp.Graph
         self.Pytorch = torch
 
-    def get_espaloma_graph(self, molsetup, charges_only=False):
-        """ Apply espaloma model to a graph representation of the molecule.
+    def get_espaloma_graph(self, molsetup):
+        """ Apply the full espaloma model to a graph representation of the molecule.
 
-        If charges_only, only atom charges (n1 "q") are computed, using a reduced
-        graph and only the model parts that produce them.
+        Used for dihedrals. For charges, use get_espaloma_charges.
         """
 
         if not isinstance(molsetup, RDKitMoleculeSetup):
             raise NotImplementedError("need rdkit molecule for espaloma typing")
+        openffmol = self.openffmol_from_rdkit(molsetup.mol, hydrogens_are_explicit=True, allow_undefined_stereo=True)
+        molgraph = self.EspalomaGraph(openffmol)
+        heterograph = molgraph.heterograph.to(self.device)
+        self.espaloma_model(heterograph)
+        molgraph.heterograph = heterograph.to("cpu")
+        return molgraph
 
-        rdmol = molsetup.mol
-        if not (charges_only and self.charges_only_supported):
+    def get_espaloma_charges(self, rdmol):
+        """ Espaloma partial charges for an RDKit mol (explicit Hs), in its atom order.
+
+        Builds a reduced graph and runs only the model parts that produce atom charges
+        (n1 "q"), unless the model layout is unrecognized, then runs the full model.
+        """
+
+        if not self.charges_only_supported:
             openffmol = self.openffmol_from_rdkit(rdmol, hydrogens_are_explicit=True, allow_undefined_stereo=True)
             molgraph = self.EspalomaGraph(openffmol)
             heterograph = molgraph.heterograph.to(self.device)
             self.espaloma_model(heterograph)
-            molgraph.heterograph = heterograph.to("cpu")
-            return molgraph
+            return [float(q) for q in heterograph.nodes["n1"].data["q"].cpu()]
 
         heterograph = self._get_charges_only_heterograph(rdmol).to(self.device)
         representation, janossy, charge_equilibrium = self.espaloma_model[0], self.espaloma_model[1], self.espaloma_model[4]
@@ -182,8 +192,7 @@ class EspalomaTyper:
             heterograph.nodes["n1"].data["e"] = janossy.f_out_1_to_e(x)
             heterograph.nodes["n1"].data["s"] = janossy.f_out_1_to_s(x)
             charge_equilibrium(heterograph)
-
-        return self.EspalomaGraph(heterograph=heterograph.to("cpu"))
+        return [float(q) for q in heterograph.nodes["n1"].data["q"].cpu()]
 
     def _get_charges_only_heterograph(self, rdmol):
         """ Build only the parts of espaloma's heterograph needed for atom charges.
@@ -216,20 +225,6 @@ class EspalomaTyper:
         heterograph.nodes["g"].data["sum_q"] = sum_q
         return heterograph
     
-    def set_espaloma_charges(self, molsetup, molgraph):
-        """Grab charges from graph node and set them to the molsetup """
-
-        charges = [float(q) for q in molgraph.nodes["n1"].data["q"]]
-        total_charge = 0.0
-        for i in range(len(charges)):
-            # print("%12.4f %12.4f" % (molsetup.charge[i], charges[i]))
-            molsetup.atoms[i].charge = charges[i]
-            total_charge += charges[i]
-        for j in range(i+1, len(molsetup.atoms)):
-            if molsetup.get_charge(j) != 0.:
-                raise RuntimeError("expected zero charge beyond real atoms, at this point")
-        
-            
     def set_espaloma_dihedrals(self, molsetup: RDKitMoleculeSetup, molgraph):
         """Grab dihedrals from graph node and set them to the molsetup """
 

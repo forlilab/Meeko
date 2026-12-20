@@ -459,7 +459,11 @@ def react_and_map(reactants: tuple[Chem.Mol], rxn: rdChemReactions.ChemicalReact
 
     return outcomes
 
-def remove_elements(mol, to_rm=(12, 20, 25, 26, 30)):
+# Mg, Ca, Mn, Fe, Cu, Zn: removed before computing charges, see compute_charges_without_metals
+METALS_REMOVED_FOR_CHARGES = (12, 20, 25, 26, 29, 30)
+
+
+def remove_elements(mol, to_rm=METALS_REMOVED_FOR_CHARGES):
     idx_to_rm = {}
     neigh_idx_to_nr_h = {}
     rm_to_neigh = {}
@@ -486,14 +490,34 @@ def remove_elements(mol, to_rm=(12, 20, 25, 26, 30)):
     mol = Chem.AddHs(mol)
     return mol, idx_to_rm, rm_to_neigh
 
-def compute_gasteiger_charges(rdkit_mol):
-    things = remove_elements(rdkit_mol)
-    copy_mol, idx_rm_to_formal_charge, rm_to_neigh = things
-    for atom in copy_mol.GetAtoms():
-        if atom.GetAtomicNum() == 34:
-            atom.SetAtomicNum(16)
-    rdPartialCharges.ComputeGasteigerCharges(copy_mol)
-    charges = [a.GetDoubleProp("_GasteigerCharge") for a in copy_mol.GetAtoms()]
+def compute_charges_without_metals(rdkit_mol, charge_function):
+    """Compute partial charges with a model that can't handle metals.
+
+    Metal atoms (Mg, Ca, Mn, Fe, Cu, Zn; see remove_elements) are deleted, and each
+    of their neighbors gets one extra hydrogen in their place. charge_function
+    receives that metal-free copy.
+    Each metal gets its formal charge plus the charges of the hydrogens added
+    to its neighbors (split evenly if a neighbor binds several metals, as in
+    iron-sulfur clusters). The added hydrogens are then discarded preserving
+    total charge (if charge_function preserves it).
+
+    Parameters
+    ----------
+    rdkit_mol: rdkit.Chem.rdchem.Mol
+        Molecule with explicit hydrogens.
+    charge_function: callable
+        Takes an RDKit mol, returns a sequence of charges in its atom order.
+
+    Returns
+    -------
+    charges: list[float]
+        One charge per atom of rdkit_mol, in its atom order.
+    """
+    copy_mol, idx_rm_to_formal_charge, rm_to_neigh = remove_elements(rdkit_mol)
+    if copy_mol.GetNumAtoms() == 0:  # e.g. a lone Zn2+ ion
+        charges = []
+    else:
+        charges = [float(q) for q in charge_function(copy_mol)]
     if idx_rm_to_formal_charge:
         ok_charges = charges.copy()
         for i in sorted(idx_rm_to_formal_charge, reverse=False):
@@ -526,3 +550,15 @@ def compute_gasteiger_charges(rdkit_mol):
                 ok_charges[i] += h_chrg_by_heavy_atom[newidx] / contributions_by_neigh[idx]
         charges = ok_charges
     return charges
+
+
+def _gasteiger_charges(mol):
+    for atom in mol.GetAtoms():
+        if atom.GetAtomicNum() == 34:
+            atom.SetAtomicNum(16)
+    rdPartialCharges.ComputeGasteigerCharges(mol)
+    return [a.GetDoubleProp("_GasteigerCharge") for a in mol.GetAtoms()]
+
+
+def compute_gasteiger_charges(rdkit_mol):
+    return compute_charges_without_metals(rdkit_mol, _gasteiger_charges)
