@@ -7,6 +7,7 @@ from meeko import PDBQTWriterLegacy
 from meeko import MoleculePreparation
 from meeko import ResidueChemTemplates
 from meeko.polymer import PolymerCreationError
+from meeko._prody.utilities import hybrid36ToDec
 
 from rdkit import Chem
 import numpy as np
@@ -464,6 +465,25 @@ def test_write_pdb_1igy():
             found = True
             break
     assert found
+
+
+def test_write_pdb_hybrid36_atom_serials():
+    with open(insertion_code, "r") as f:
+        pdb_text = f.read()
+    polymer = Polymer.from_pdb_string(
+        pdb_text,
+        chem_templates,
+        mk_prep,
+        blunt_ends=[("B:82", 0), ("B:83", 2)],
+    )
+    monomer = polymer.monomers["B:82"]
+
+    for serial in range(99997, 100006):
+        pdb_string, _ = monomer.to_pdb(atom_count=serial - 1, res_id="B:82")
+        line = pdb_string.splitlines()[0]
+        assert hybrid36ToDec(line[6:11]) == serial
+        assert line[11] == " "
+        assert len(line) == 79
 
 
 def test_write_pdb_AHHY():
