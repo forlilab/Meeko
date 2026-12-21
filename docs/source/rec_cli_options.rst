@@ -106,11 +106,16 @@ Receptor Perception Options
    Flag to request that charges be computed from scratch. Default is to read 
    pre-calculated charges from template, which is much faster.
 
-.. option:: --charge_model [gasteiger, nagl, espaloma, zero, read]
+.. option:: --charge_model [gasteiger, nagl, espaloma, espaloma_charge, espaloma_onnx, zero, read]
    Specify charge model to use. Charges will be computed or extracted from template depending 
    on the `--compute_charges` flag. Note that computing Nagl or Espaloma charges from scratch 
    can be slow. 
-   Default is gasteiger, 'zero' sets all zeros, 'read' requires --read_pqr
+   The `espaloma_charge` option uses the python package with the same name, which may differ slightly 
+   from regular `espaloma`. `espaloma_onnx` is equivalent to `espaloma_charge` but does not rely
+   on any external packages or models, so it is much faster to compute. For the latest versions of
+   AutoDock, we recommend `espaloma_onnx`. 
+   Default is `espaloma_onnx` for json outputs, `gasteiger` for everything else. 
+   'zero' sets all zeros, 'read' requires --read_pqr
 
 
 Grid Box Options
