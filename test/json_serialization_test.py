@@ -52,6 +52,23 @@ def test_read_v061_polymer():
     polymer = Polymer.from_json(json_str)
     return
 
+def test_polymer_json_keeps_bonds(populated_polymer):
+    """Inter-residue bonds survive a JSON round trip, issue #525."""
+    assert populated_polymer.bonds
+
+    decoded = Polymer.from_json(populated_polymer.to_json())
+
+    assert decoded.bonds == populated_polymer.bonds
+
+
+def test_polymer_json_without_bonds_still_loads():
+    """JSON written before bonds were serialized decodes to an empty dict."""
+    with open(ahhy_v061_json) as f:
+        polymer = Polymer.from_json(f.read())
+
+    assert polymer.bonds == {}
+
+
 def _as_rdkitjson_v12(mol):
     data = json.loads(Chem.MolToJSON(mol))
     data["rdkitjson"]["version"] = 12  # as written by RDKit >= 2025.09
