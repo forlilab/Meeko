@@ -196,9 +196,17 @@ class Hydrate:
         v /= np.sqrt(np.dot(v, v))
         rotaxis = np.cross(axis, v)
         magnitude = np.sqrt(np.dot(rotaxis, rotaxis))
+        # arcsin() cannot return more than pi/2, so the cosine decides between an
+        # angle and its obtuse supplement, both of which have the same sine
+        rotangle = np.arctan2(magnitude, np.dot(axis, v))
+        if magnitude < 1e-6 and np.dot(axis, v) < 0:
+            # axis and v are antiparallel: the cross product is zero, but the half
+            # turn that is needed can be made around any perpendicular axis
+            rotaxis = np.cross(axis, (1, 0, 0))
+            if np.dot(rotaxis, rotaxis) < 1e-6:
+                rotaxis = np.cross(axis, (0, 1, 0))
+            magnitude = np.sqrt(np.dot(rotaxis, rotaxis))
         if magnitude > 1e-6:
-            # rotangle = np.arccos(np.dot(axis, v))
-            rotangle = np.arcsin(magnitude)
             for i in range(len(coords)):
                 coords_tuple = AtomicGeometry.rot3D(
                     coords[i], rotaxis, rotangle
