@@ -1325,6 +1325,10 @@ class Polymer(BaseJSONParsable):
                 for k, v in obj.monomers.items()
             },
             "log": obj.log,
+            "bonds": [
+                {"residues": list(residues), "atoms": [list(bond) for bond in bond_list]}
+                for residues, bond_list in (obj.bonds or {}).items()
+            ],
         }
         return output_dict
     
@@ -1334,6 +1338,9 @@ class Polymer(BaseJSONParsable):
         "monomers",
         "log",
     }
+
+    # Written since v0.7.1, absent in JSON from earlier versions
+    optional_json_keys = frozenset({"bonds"})
 
     @classmethod
     def _combine_many_mols_tree(cls, mols):
@@ -1572,6 +1579,14 @@ class Polymer(BaseJSONParsable):
                 monomer.template = templates.get(residue_key, None)
             polymer.monomers[k] = monomer
         polymer.log = obj["log"]
+
+        # bonds are JSON-bound only from v0.7.1, older files are perceived again
+        polymer.bonds = {
+            (bond["residues"][0], bond["residues"][1]): [
+                tuple(atom_pair) for atom_pair in bond["atoms"]
+            ]
+            for bond in obj.get("bonds", [])
+        }
 
         return polymer
     # endregion
