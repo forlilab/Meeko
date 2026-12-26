@@ -388,9 +388,16 @@ class Output:
         self.duplicate_filenames = set()
         self.visited_names = set()
         self.duplicate_names = set()
+        self.multi_setup_mol_count = 0
+        self._current_mol_registered = None
+        self._current_mol_mk_counted = False
         self.num_files_written = 0
         self.counter = 0
         self.name_from_prop = name_from_prop
+
+    def start_molecule(self):
+        self._current_mol_registered = False
+        self._current_mol_mk_counted = False
 
     def _open_new_tar(self):
         self.tarf_index += 1
@@ -417,9 +424,32 @@ class Output:
 
     def __call__(self, pdbqt_string, name, suffixes=()):
         self.counter += 1
-        if name in self.visited_names:
-            self.duplicate_names.add(name)
-        self.visited_names.add(name)
+        mol_name = name
+        has_mk_suffix = any(
+            s is not None and s.startswith("mk") and s[2:].isdigit()
+            for s in suffixes
+        )
+        is_subsequent_mk = any(
+            s is not None and s.startswith("mk") and s[2:].isdigit() and s != "mk1"
+            for s in suffixes
+        )
+        if self._current_mol_registered is None:
+            should_register_name = not is_subsequent_mk
+            should_count_mk = any(s == "mk1" for s in suffixes)
+        else:
+            should_register_name = not self._current_mol_registered
+            self._current_mol_registered = True
+            should_count_mk = has_mk_suffix and not self._current_mol_mk_counted
+            if has_mk_suffix:
+                self._current_mol_mk_counted = True
+
+        if should_register_name:
+            if mol_name in self.visited_names:
+                self.duplicate_names.add(mol_name)
+            self.visited_names.add(mol_name)
+        if should_count_mk:
+            self.multi_setup_mol_count += 1
+
         if self.multimol_prefix is not None:
             name = "%s-%d" % (self.multimol_prefix, self.counter)
         for suffix in suffixes:
@@ -428,7 +458,10 @@ class Output:
 
         if self.is_multimol:
             if name in self.visited_filenames:
-                self.duplicate_filenames.add(name)
+                collision_key = (
+                    mol_name if mol_name in self.duplicate_names else name
+                )
+                self.duplicate_filenames.add(collision_key)
                 repeat_id = 1
                 newname = name + "-again%d" % repeat_id
                 while newname in self.visited_filenames:
@@ -477,13 +510,18 @@ class Output:
                 self.duplicate_names
             )
         else:
-            string = "No duplicate molecule molecule names were found"
+            string = "No duplicate molecule names were found"
         # if we have duplicate_filenames, we also have duplicate molecule names,
         # but it suffices to return the string below
         if len(self.duplicate_filenames):
             string = (
                 "Warning: %d molecules with repeated names were suffixed with -again<n>"
                 % len(self.duplicate_filenames)
+            )
+        if self.multi_setup_mol_count > 0:
+            string += (
+                "\nNote: %d molecules with multiple setups (e.g. reactive SMARTS matches) were suffixed with _mk<n>"
+                % self.multi_setup_mol_count
             )
         return string
 
@@ -587,6 +625,7 @@ def main():
         else:
             name = mol.GetProp("_Name")
         is_after_first = True
+        output.start_molecule()
 
         if is_covalent:
             for cov_lig in covalent_builder.process(
