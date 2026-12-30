@@ -38,6 +38,29 @@ from .preparation import MoleculePreparation
 import numpy as np
 
 
+def _format_pdb_atom_serial(serial: int) -> str:
+    """Format an atom serial in the five-character PDB or hybrid-36 field."""
+    if serial < 100000:
+        return f"{serial:5d}"
+
+    offset = serial - 100000
+    block_size = 26 * 36**4
+    if offset < block_size:
+        alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    elif offset < 2 * block_size:
+        alphabet = "0123456789abcdefghijklmnopqrstuvwxyz"
+        offset -= block_size
+    else:
+        raise ValueError("PDB atom serial exceeds the hybrid-36 field range")
+
+    value = offset + 10 * 36**4
+    encoded = ""
+    for _ in range(5):
+        value, digit = divmod(value, 36)
+        encoded = alphabet[digit] + encoded
+    return encoded
+
+
 data_path = files("meeko") / "data"
 periodic_table = Chem.GetPeriodicTable()
 
@@ -3232,7 +3255,7 @@ class Monomer(BaseJSONParsable):
         """
 
         pdbout = ""
-        pdb_line = "{:6s}{:5d} {:^4s} {:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}                      {:>2s} "
+        pdb_line = "{:6s}{:5s} {:^4s} {:3s} {:1s}{:4d}{:1s}   {:8.3f}{:8.3f}{:8.3f}                      {:>2s} "
         pdb_line += eol
         rdkit_mol = self.rdkit_mol
         if new_positions is not None:
@@ -3260,7 +3283,7 @@ class Monomer(BaseJSONParsable):
             element = mini_periodic_table[atom.GetAtomicNum()]
             pdbout += pdb_line.format(
                 "ATOM",
-                atom_count,
+                _format_pdb_atom_serial(atom_count),
                 atom_name,
                 self.input_resname,
                 chain,
