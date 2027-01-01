@@ -239,9 +239,9 @@ def get_reactive_config(
     # pairs of types across sets that also happen within each set
     def enum_pairs(types):
         pairs = set()
-        for i in range(len(types_1)):
-            for j in range(i, len(types_1)):
-                pair_id = tuple(sorted([types_1[i], types_1[j]]))
+        for i in range(len(types)):
+            for j in range(i, len(types)):
+                pair_id = tuple(sorted([types[i], types[j]]))
                 pairs.add(pair_id)
         return pairs
 
