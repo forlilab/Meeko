@@ -164,6 +164,62 @@ def test_offsite_charges():
     assert type(smiles) == str
     assert len(smiles) > 0
 
+
+def test_offsite_parent_pdbinfo_and_last_atom():
+    mk_config = {
+        "input_offatom_params": {
+            "halogen_sigma_hole": [
+                {
+                    "smarts": "[ClX1][#6]",
+                    "IDX": [0],
+                    "OFFATOMS": [
+                        {
+                            "z": [1],
+                            "phi": 0,
+                            "distance": 1.6,
+                            "atype": "G",
+                            "pull_charge_fraction": 0.1,
+                        }
+                    ],
+                }
+            ]
+        }
+    }
+    mk_prep = MoleculePreparation.from_config(mk_config)
+
+    # Case 1: matched atom is the last atom in the molecule
+    mol_last = Chem.AddHs(Chem.MolFromSmiles("CCCl"))
+    Chem.rdDistGeom.EmbedMolecule(mol_last, randomSeed=42)
+    cl_idx = [a.GetIdx() for a in mol_last.GetAtoms() if a.GetAtomicNum() == 17][0]
+    order = [i for i in range(mol_last.GetNumAtoms()) if i != cl_idx] + [cl_idx]
+    mol_last = Chem.RenumberAtoms(mol_last, order)
+    molsetup_last = mk_prep.prepare(mol_last)[0]
+    offsite_atoms = [a for a in molsetup_last.atoms if a.is_pseudo_atom and a.atom_type == "G"]
+    assert len(offsite_atoms) == 1
+
+    # Case 2: matched atom is followed by an atom from a different residue/chain
+    mol_res = Chem.AddHs(Chem.MolFromSmiles("CCCl"))
+    Chem.rdDistGeom.EmbedMolecule(mol_res, randomSeed=42)
+    cl_idx = [a.GetIdx() for a in mol_res.GetAtoms() if a.GetAtomicNum() == 17][0]
+    for atom in mol_res.GetAtoms():
+        info = Chem.AtomPDBResidueInfo()
+        if atom.GetIdx() <= cl_idx:
+            info.SetName(f"A{atom.GetIdx()}")
+            info.SetResidueName("ALA")
+            info.SetResidueNumber(1)
+            info.SetChainId("A")
+        else:
+            info.SetName(f"B{atom.GetIdx()}")
+            info.SetResidueName("GLY")
+            info.SetResidueNumber(2)
+            info.SetChainId("B")
+        atom.SetMonomerInfo(info)
+    molsetup_res = mk_prep.prepare(mol_res)[0]
+    offsite = [a for a in molsetup_res.atoms if a.is_pseudo_atom and a.atom_type == "G"][0]
+    assert offsite.pdbinfo.resName == "ALA"
+    assert offsite.pdbinfo.resNum == 1
+    assert offsite.pdbinfo.chain == "A"
+
 def test_chiral_deutorated():
     def export_wrapper(mk_prep, mol):
         molsetup = mk_prep(mol)[0]
