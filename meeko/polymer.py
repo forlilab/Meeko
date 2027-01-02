@@ -834,49 +834,73 @@ def handle_parsing_situations(
     res_needed_altloc,
     box_center = None,
     box_size = None,
-    delete_bad_res_from_box_radius = None
+    delete_bad_res_from_box_radius = None,
+    set_template = None,
     ):
 
     err = ""
+    ignorable_err = False
     if unparsed_res:
         msg = f"- Parsing failed for: {unparsed_res}."
         if not allow_bad_res:
             err += msg + eol
+            ignorable_err = True
         else:
             msg += " Ignored due to allow_bad_res."
             logger.warning(msg)
 
     if unmatched_res:
-        msg = f"- Template matching failed for: {list(unmatched_res)}"
-        if allow_bad_res and delete_bad_res_from_box_radius is None:
-           msg += " Ignored due to allow_bad_res."
-           logger.warning(msg)
-        elif allow_bad_res and delete_bad_res_from_box_radius is not None:
-                raise ValueError("allow/delete_bad_res and delete_bad_res_from_box_radius are incompatible")
-        elif delete_bad_res_from_box_radius is not None:
+        if allow_bad_res and delete_bad_res_from_box_radius is not None:
+            raise ValueError("allow/delete_bad_res and delete_bad_res_from_box_radius are incompatible")
+        if delete_bad_res_from_box_radius is not None:
             if box_center is None or box_size is None:
                 raise ValueError("delete_bad_res_from_box_radius requires box_center and box_size")
             if type(delete_bad_res_from_box_radius) not in [float, int]:
                 t = type(delete_bad_res_from_box_radius)
                 raise ValueError(f"delete_bad_res_from_box_radius must be float or int, but is {t}")
-            box_center_arr = np.array(box_center)
-            box_half = np.array(box_size) / 2.0
-            box_min = box_center_arr - box_half
-            box_max = box_center_arr + box_half
-            for id, monomer in unmatched_res.items():
-                pos = monomer.raw_rdkit_mol.GetConformer().GetPositions()
-                nearest_on_box = np.clip(pos, box_min, box_max)
-                diff = pos[:, np.newaxis, :] - nearest_on_box[np.newaxis, :, :]
-                dist_to_edge = np.min(np.linalg.norm(diff, axis=-1))
-                if dist_to_edge > delete_bad_res_from_box_radius:
-                    msg = f"\nIgnored {id}: {dist_to_edge:.4f} A outside box (> {delete_bad_res_from_box_radius=})."
-                    logger.warning(msg)
-                else:
-                    msg = f"\nBad res {id} is within radius of box edge ({dist_to_edge:.4f} <= {delete_bad_res_from_box_radius=:.4f} A)."
-                    err += msg + eol
-        else:
-            err += msg + eol
-    if err:
+
+        user_unmatched = {
+            res_id: set_template[res_id]
+            for res_id in unmatched_res
+            if set_template and res_id in set_template
+        }
+        other_unmatched = {
+            res_id: monomer
+            for res_id, monomer in unmatched_res.items()
+            if res_id not in user_unmatched
+        }
+        if user_unmatched:
+            err += (
+                f"- Template matching failed for user-specified template(s): {user_unmatched}."
+                + eol
+            )
+
+        if other_unmatched:
+            msg = f"- Template matching failed for: {list(other_unmatched)}"
+            if allow_bad_res and delete_bad_res_from_box_radius is None:
+                msg += " Ignored due to allow_bad_res."
+                logger.warning(msg)
+            elif delete_bad_res_from_box_radius is not None:
+                box_center_arr = np.array(box_center)
+                box_half = np.array(box_size) / 2.0
+                box_min = box_center_arr - box_half
+                box_max = box_center_arr + box_half
+                for id, monomer in other_unmatched.items():
+                    pos = monomer.raw_rdkit_mol.GetConformer().GetPositions()
+                    nearest_on_box = np.clip(pos, box_min, box_max)
+                    diff = pos[:, np.newaxis, :] - nearest_on_box[np.newaxis, :, :]
+                    dist_to_edge = np.min(np.linalg.norm(diff, axis=-1))
+                    if dist_to_edge > delete_bad_res_from_box_radius:
+                        msg = f"\nIgnored {id}: {dist_to_edge:.4f} A outside box (> {delete_bad_res_from_box_radius=})."
+                        logger.warning(msg)
+                    else:
+                        msg = f"\nBad res {id} is within radius of box edge ({dist_to_edge:.4f} <= {delete_bad_res_from_box_radius=:.4f} A)."
+                        err += msg + eol
+                        ignorable_err = True
+            else:
+                err += msg + eol
+                ignorable_err = True
+    if ignorable_err:
         err += "These residues can be ignored with option --delete_bad_res or --delete_bad_res_from_box_radius." + eol
 
     if res_needed_altloc: 
@@ -1697,7 +1721,7 @@ class Polymer(BaseJSONParsable):
             box_center=box_center,
             box_size=box_size,
             delete_bad_res_from_box_radius=delete_bad_res_from_box_radius,
-            
+            set_template=set_template,
         )
 
         return polymer
@@ -1816,6 +1840,7 @@ class Polymer(BaseJSONParsable):
             box_center=box_center,
             box_size=box_size,
             delete_bad_res_from_box_radius=delete_bad_res_from_box_radius,
+            set_template=set_template,
         )
 
         return polymer
@@ -1931,6 +1956,7 @@ class Polymer(BaseJSONParsable):
             box_center=box_center,
             box_size=box_size,
             delete_bad_res_from_box_radius=delete_bad_res_from_box_radius,
+            set_template=set_template,
         )
 
         return polymer

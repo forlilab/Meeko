@@ -664,3 +664,88 @@ def test_nglu():
         mk_prep,
     )
     assert ":1" in polymer.get_valid_monomers()
+
+
+def test_set_template_mismatch_raises_with_allow_bad_res():
+    with open(ahhy_example, "r") as f:
+        pdb_string = f.read()
+
+    with pytest.raises(PolymerCreationError) as excinfo:
+        Polymer.from_pdb_string(
+            pdb_string,
+            chem_templates,
+            mk_prep,
+            set_template={"A:1": "ASP"},
+            allow_bad_res=True,
+            blunt_ends=[("A:1", 0)],
+        )
+    assert "A:1" in excinfo.value.error
+    assert "ASP" in excinfo.value.error
+    assert "--delete_bad_res" not in excinfo.value.error
+
+    with pytest.raises(PolymerCreationError) as excinfo:
+        Polymer.from_pdb_string(
+            pdb_string,
+            chem_templates,
+            mk_prep,
+            set_template={"A:1": "ASP"},
+            delete_bad_res_from_box_radius=0.0,
+            box_center=[100.0, 100.0, 100.0],
+            box_size=[1.0, 1.0, 1.0],
+            blunt_ends=[("A:1", 0)],
+        )
+    assert "A:1" in excinfo.value.error
+    assert "ASP" in excinfo.value.error
+    assert "--delete_bad_res" not in excinfo.value.error
+
+
+def test_set_template_mismatch_incompatible_options():
+    with open(ahhy_example, "r") as f:
+        pdb_string = f.read()
+
+    with pytest.raises(ValueError, match="incompatible"):
+        Polymer.from_pdb_string(
+            pdb_string,
+            chem_templates,
+            mk_prep,
+            set_template={"A:1": "ASP"},
+            allow_bad_res=True,
+            delete_bad_res_from_box_radius=0.0,
+            box_center=[100.0, 100.0, 100.0],
+            box_size=[1.0, 1.0, 1.0],
+            blunt_ends=[("A:1", 0)],
+        )
+
+
+def test_set_template_with_other_bad_res():
+    with open(ahhy_example, "r") as f:
+        pdb_lines = f.readlines()
+    pdb_with_bad_tyr = "".join(
+        line for line in pdb_lines if " OH  TYR A   4" not in line
+    )
+
+    # Valid set_template succeeds while unrelated bad residue A:4 is ignored
+    polymer = Polymer.from_pdb_string(
+        pdb_with_bad_tyr,
+        chem_templates,
+        mk_prep,
+        set_template={"A:2": "HIP"},
+        allow_bad_res=True,
+        blunt_ends=[("A:1", 0)],
+    )
+    assert polymer.monomers["A:2"].residue_template_key == "HIP"
+    assert "A:4" in polymer.get_ignored_monomers()
+
+    # Mismatched set_template still raises even when allow_bad_res ignores A:4
+    with pytest.raises(PolymerCreationError) as excinfo:
+        Polymer.from_pdb_string(
+            pdb_with_bad_tyr,
+            chem_templates,
+            mk_prep,
+            set_template={"A:1": "ASP"},
+            allow_bad_res=True,
+            blunt_ends=[("A:1", 0)],
+        )
+    assert "A:1" in excinfo.value.error
+    assert "ASP" in excinfo.value.error
+    assert "A:4" not in excinfo.value.error
