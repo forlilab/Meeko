@@ -1,6 +1,9 @@
 from meeko import MoleculeSetup
 
+import importlib.util
 import pathlib
+import sys
+
 import pytest
 
 import meeko
@@ -42,3 +45,17 @@ class TestMoleculeSetupRotamers:
         with pytest.raises(RuntimeError, match="repeated bond 1-2"):
             molsetup.add_rotamers([(0, 1, 2, 3), (3, 2, 1, 0)], [0.5, 1.0])
         assert molsetup.rotamers == []
+
+
+def test_restrain_to_without_misctools(monkeypatch):
+    # misctools is optional, make sure it can't be imported
+    monkeypatch.setitem(sys.modules, "misctools", None)
+    spec = importlib.util.spec_from_file_location(
+        "meeko._molsetup_without_misctools", meeko.molsetup.__file__
+    )
+    molsetup_module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, molsetup_module)
+    spec.loader.exec_module(molsetup_module)
+    molsetup = molsetup_module.RDKitMoleculeSetup()
+    with pytest.raises(ImportError, match="misctools"):
+        molsetup.restrain_to(None)

@@ -33,8 +33,9 @@ from .utils.pdbutils import PDBAtomInfo
 
 try:
     from misctools import StereoIsomorphism
-except ImportError as _import_misctools_error:
+except ImportError as import_err:
     _has_misctools = False
+    _import_misctools_error = import_err
 else:
     _has_misctools = True
 

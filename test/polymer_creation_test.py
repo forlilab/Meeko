@@ -664,3 +664,11 @@ def test_nglu():
         mk_prep,
     )
     assert ":1" in polymer.get_valid_monomers()
+
+
+def test_atomprop_name_must_be_str():
+    with open(ahhy_example, "r") as f:
+        pdb_string = f.read()
+    polymer = Polymer.from_pdb_string(pdb_string, chem_templates, mk_prep)
+    with pytest.raises(ValueError, match="Atom property name must be str. Got 1 "):
+        polymer.parameterize(mk_prep, get_atomprop_from_raw={"PQRCharge": 0.0, 1: 0.0})
