@@ -3079,8 +3079,9 @@ class Monomer(BaseJSONParsable):
     def parameterize(self, mk_prep, residue_id, get_atomprop_from_raw: dict = None):
 
         if get_atomprop_from_raw: 
-            if any(not isinstance(prop_name, str) for prop_name in get_atomprop_from_raw.keys()): 
-                raise ValueError(f"Atom property name must be str. Got {prop_name} ({type(prop_name)}) instead! ")
+            for prop_name in get_atomprop_from_raw.keys():
+                if not isinstance(prop_name, str):
+                    raise ValueError(f"Atom property name must be str. Got {prop_name} ({type(prop_name)}) instead! ")
             raw_mol = self.raw_rdkit_mol
             atoms_in_raw_mol = [atom for atom in raw_mol.GetAtoms()]
             mapidx_to_raw = self.mapidx_to_raw
